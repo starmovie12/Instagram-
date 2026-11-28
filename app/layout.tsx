@@ -35,7 +35,9 @@ export const metadata: Metadata = {
     "instagram story downloader", "instagram highlights downloader",
     "instagram profile picture downloader", "instagram caption extractor", "instagram hashtag extractor",
   ],
-  openGraph: { siteName: "InstaGrab", type: "website" },
+  // "./" resolves against each route, so every page gets its own og:url (and twitter card) without per-page code
+  openGraph: { siteName: "InstaGrab", type: "website", url: "./", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "InstaGrab", statusBarStyle: "black-translucent" },

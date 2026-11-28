@@ -577,3 +577,29 @@ always answered 400 for Instagram hosts).
 "Unable to connect to Instagram server" for a public photo post that worked earlier; the app
 correctly shows "Instagram didn't answer · Try again". For steadier Instagram results set either
 `COBALT_INSTANCE` (a self-hosted Cobalt) or your own `INSTAGRAM_SESSION_ID` in Vercel.
+
+### 3.10b Google SEO
+
+Audited the rendered HTML of every route type (meta, canonical, Open Graph, Twitter, robots,
+headings, links, JSON-LD) and the sitemap / robots output; checked two decisions against Google's
+live documentation with the installed **Agent-Reach** reader (sitemaps: *"Google uses the
+`<lastmod>` value if it's consistently and verifiably accurate"*, *"Google ignores `<priority>` and
+`<changefreq>`"*, list only canonical URLs).
+
+| Finding | Fix |
+|---|---|
+| **Every canonical, og:image and sitemap URL pointed at `https://tumhara-domain.com`** — the placeholder in `NEXT_PUBLIC_SITE_URL`. On production that tells Google every page belongs to a site that does not exist. | `lib/site-url.ts` ignores non-https values and placeholders (`tumhara-domain`, `your-domain`, `example`, localhost) and falls back to `VERCEL_PROJECT_PRODUCTION_URL`, then the production domain; `app/sitemap.ts` had its own copy of the old logic and now uses the same helper. Tests: `lib/site-url.test.ts`. |
+| No `og:url` on any page | Root `openGraph.url: "./"` resolves per route; `twitter:card` explicit; `og:locale` en_IN. |
+| `/tools` server HTML had no `<h1>` and **4 internal links** (`useSearchParams` turned the hub into a client-only skeleton) | `?cat=&q=` read from `window.location` after mount; the hub is server-rendered and lists Popular followed by every category — **97 links** in the HTML. |
+| Sitemap `lastmod` = build time for every URL | A stable `CONTENT_UPDATED` date for static pages; blog posts keep their own date. |
+| Missing structured data | Home: `WebSite` + `Organization` (logo) alongside `WebApplication`; app pages: `BreadcrumbList` (Home › Tools › page, names from the registry); blog posts: `BlogPosting` + `BreadcrumbList`; HowTo steps use the current button names. |
+| Route checks | One `<h1>` per checked page; route diff: zero losses. |
+
+**Owner decision needed (not changed):** `next.config.ts` (your 14 Oct commit) sends
+`X-Robots-Tag: noindex, nofollow` for 74 routes, including the six app pages (Facebook, TikTok, X,
+Pinterest, Threads, YouTube-thumbnail downloaders) and most tools, while those URLs are still in the
+sitemap (migration rule 3 keeps every sitemap entry). Search Console reports that as "Submitted URL
+marked noindex". Pick one: **(a)** index the pages that now have full content — remove them from
+`lib/seo-noindex.ts` (recommended for the six app pages); or **(b)** keep them out of Google and drop
+them from the sitemap — in `app/sitemap.ts` add `.filter((t) => !isNoindex(t.path))` to the tools
+list (`isNoindex` is ready in `lib/seo-noindex.ts`, which both the header and the sitemap now share).

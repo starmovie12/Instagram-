@@ -5,7 +5,7 @@ import SmartLinkBox from "@/components/SmartLinkBox";
 import HomeToolsGrid from "@/components/HomeToolsGrid";
 import JsonLd from "@/components/JsonLd";
 import HomeEntrance from "@/components/motion/HomeEntrance";
-import { webAppJsonLd } from "@/lib/seo";
+import { organizationJsonLd, webAppJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./home.css";
 
 export const metadata: Metadata = {
@@ -25,6 +25,8 @@ export default function Home() {
   return (
     <>
       <JsonLd data={webAppJsonLd()} />
+      <JsonLd data={websiteJsonLd()} />
+      <JsonLd data={organizationJsonLd()} />
       <HomeEntrance />
       <main className="home">
         <div className="home-rise" style={{ ["--rise-delay" as string]: "0ms" }}>

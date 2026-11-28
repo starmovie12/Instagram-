@@ -7,8 +7,8 @@ import JsonLd from "@/components/JsonLd";
 import LegalFoot from "@/components/LegalFoot";
 import ToolIcon from "@/components/ToolIcon";
 import { platformById, type PlatformId } from "@/lib/platforms";
-import { visibleTools } from "@/lib/registry";
-import { DEFAULT_FAQ, faqJsonLd, type QA } from "@/lib/seo";
+import { REGISTRY, visibleTools } from "@/lib/registry";
+import { DEFAULT_FAQ, breadcrumbJsonLd, faqJsonLd, type QA } from "@/lib/seo";
 
 /**
  * App page (PRD §10, §10.9, §17.1). Above the fold: the workspace (server-rendered, hydrated).
@@ -35,6 +35,8 @@ export default function PlatformPage({
   const related = visibleTools
     .filter((t) => t.href !== self && t.href !== def.route && (platform === "instagram" ? t.category === "downloaders" : t.category === "platforms"))
     .slice(0, 6);
+  const here = self ?? def.route;
+  const crumb = REGISTRY.find((t) => t.href === here)?.name ?? `${def.name} downloader`;
   const steps: [string, string][] = [
     ["Copy the link", `Open the post in the ${def.name} app or website and tap Share → Copy link.`],
     ["Paste it here", "Tap Paste (or drop the link in the box). The type is detected for you."],
@@ -44,6 +46,7 @@ export default function PlatformPage({
   return (
     <>
       <JsonLd data={faqJsonLd(faq ?? DEFAULT_FAQ)} />
+      <JsonLd data={breadcrumbJsonLd([["Home", "/"], ["Tools", "/tools"], [crumb, here]])} />
       <main className="pp-main">
         <section className="pp-top">
           <PlatformDownloader platform={platform} presetPill={pill} h1={h1} lead={lead} />

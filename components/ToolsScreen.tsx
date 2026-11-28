@@ -8,7 +8,7 @@
  */
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Search, X, History, ChevronDown } from "lucide-react";
 import { PlatformTile } from "@/components/PlatformIcons";
 import ToolIcon from "@/components/ToolIcon";
@@ -49,19 +49,28 @@ export default function ToolsScreen() {
   const { t } = useI18n();
   const router = useRouter();
   const path = usePathname();
-  const sp = useSearchParams();
-  const initialCat = (TOOL_PILLS.some((p) => p.id === sp.get("cat")) ? sp.get("cat") : "popular") as ToolPill;
-  const [cat, setCat] = useState<ToolPill>(initialCat);
-  const [slot4, setSlot4] = useState<ToolPill>(OVERFLOW.includes(initialCat) ? initialCat : "ai");
-  const [q, setQ] = useState(sp.get("q") ?? "");
+  // ?cat=&q= is read from window.location after mount (not useSearchParams), so the whole hub —
+  // every tool link included — is server-rendered for crawlers instead of a client-only skeleton.
+  const [cat, setCat] = useState<ToolPill>("popular");
+  const [slot4, setSlot4] = useState<ToolPill>("ai");
+  const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState(q);
   const query = useDeferredValue(debounced);
   const [moreOpen, setMoreOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const recent = useSyncExternalStore(subscribeRecent, recentSnapshot, () => null);
 
-  useEffect(() => { const id = setTimeout(() => setDebounced(q), 150); return () => clearTimeout(id); }, [q]);
   useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const c = sp.get("cat") as ToolPill | null;
+    if (c && TOOL_PILLS.some((p) => p.id === c)) { setCat(c); if (OVERFLOW.includes(c)) setSlot4(c); }
+    const restoredQ = (sp.get("q") ?? "").slice(0, 100);
+    if (restoredQ) { setQ(restoredQ); setDebounced(restoredQ); }
+  }, []);
+  useEffect(() => { const id = setTimeout(() => setDebounced(q), 150); return () => clearTimeout(id); }, [q]);
+  const syncReady = useRef(false);
+  useEffect(() => {
+    if (!syncReady.current) { syncReady.current = true; return; } // first run would wipe a shared ?cat=&q= before it is restored
     const p = new URLSearchParams();
     if (cat !== "popular") p.set("cat", cat);
     if (debounced.trim()) p.set("q", debounced.trim());
@@ -170,10 +179,11 @@ export default function ToolsScreen() {
           )}
         </section>
       ) : (
-        (cat === "popular"
-          ? [{ id: "popular" as ToolPill, list: toolsForPill("popular") }]
-          : SECTION_ORDER.map((s) => ({ id: s as ToolPill, list: toolsForPill("all").filter((x) => pillOf(x) === s) }))
-        ).map((s) => (
+        // Popular first, then every tool by category (PRD §9) — all 94 links are in the server HTML
+        [
+          ...(cat === "popular" ? [{ id: "popular" as ToolPill, list: toolsForPill("popular") }] : []),
+          ...SECTION_ORDER.map((s) => ({ id: s as ToolPill, list: toolsForPill("all").filter((x) => pillOf(x) === s) })),
+        ].map((s) => (
           <section key={s.id} className="ts__sec ts__sec--cv" aria-labelledby={`ts-sec-${s.id}`}>
             <h2 className="ts__h" id={`ts-sec-${s.id}`}>{label(s.id)}</h2>
             <ul className="ts__grid">{s.list.map((x) => <li key={x.href}><Tile t={x} /></li>)}</ul>

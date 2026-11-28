@@ -1,15 +1,19 @@
 import { MetadataRoute } from "next";
 import { REGISTRY } from "@/lib/registry";
 import { BLOG_POSTS } from "@/lib/blog-posts";
+import { SITE_URL } from "@/lib/site-url";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://instagrabs.vercel.app").replace(/\/$/, "");
+/** Last substantive content change of the static pages. Bump it when page copy changes — a lastmod
+ *  that moves on every deploy teaches Google to ignore it. Blog posts use their own date. */
+const CONTENT_UPDATED = new Date("2026-11-28T00:00:00.000Z");
 
 /**
  * Sitemap registry se banta hai (PRD §17.2) — naya tool jodte hi apne aap aata hai.
- * Noindex pages (history, settings, quick-action, coming-soon) bahar. Hidden tools (hindi SEO pages) SEO ke liye andar.
+ * Noindex pages (history, settings, quick-action, coming-soon) stay out. Routes in lib/seo-noindex.ts are still
+ * listed (migration rule: no sitemap entry is lost) — see MIGRATION_NOTES "SEO" for the owner decision this needs.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+  const lastModified = CONTENT_UPDATED;
   const top: { path: string; priority: number }[] = [
     { path: "", priority: 1.0 },
     { path: "/tools", priority: 0.9 },
