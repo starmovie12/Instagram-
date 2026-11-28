@@ -11,8 +11,8 @@ import { Eye, EyeOff, ChevronDown, ShieldAlert } from "lucide-react";
 import InstallAppButton from "@/components/InstallAppButton";
 import { LANGS, useI18n, type Locale } from "@/lib/i18n";
 import {
-  DEFAULT_PREFS, clearHistory, getCobaltInstance, getPrefs, getSessionId, resetAllLocalData, setCobaltInstance,
-  setPrefs, setSessionId, subscribeStorage, type Prefs,
+  DEFAULT_PREFS, clearHistory, getCobaltInstance, getPrefs, resetAllLocalData, setCobaltInstance,
+  setPrefs, subscribeStorage, takeLegacySessionId, type Prefs,
 } from "@/lib/storage";
 import { isSoundOn, setSoundOn } from "@/lib/retention";
 import { canVibrate, haptic } from "@/lib/feedback";
@@ -20,6 +20,14 @@ import { emit, EV } from "@/lib/events";
 import { toast } from "@/lib/toast";
 import { SPONSOR_LINK } from "@/lib/ads";
 import { BRAND } from "@/lib/brand";
+
+/** /api/session keeps the Session ID in an HttpOnly cookie; the page only learns whether one is saved. */
+async function sessionApi(method: "GET" | "POST" | "DELETE", body?: { sessionId: string; remember: boolean }): Promise<boolean | null> {
+  try {
+    const res = await fetch("/api/session", { method, ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
+    return res.ok ? Boolean((await res.json()).saved) : null;
+  } catch { return null; }
+}
 
 function Toggle({ checked, onChange, title, desc, disabled }: { checked: boolean; onChange: (v: boolean) => void; title: string; desc?: string; disabled?: boolean }) {
   const id = useId();
@@ -63,6 +71,7 @@ export default function SettingsScreen() {
   const [sound, setSound] = useState(false);
   const [vibrate, setVibrate] = useState(true);
   const [session, setSession] = useState("");
+  const [sessionSaved, setSessionSaved] = useState(false);
   const [remember, setRemember] = useState(false);
   const [cobalt, setCobalt] = useState("");
   const [showSession, setShowSession] = useState(false);
@@ -75,12 +84,16 @@ export default function SettingsScreen() {
       const p = getPrefs();
       setSound(isSoundOn()); setVibrate(canVibrate());
       setDark(document.documentElement.dataset.theme === "dark");
-      setSession(getSessionId()); setRemember(p.rememberSession); setCobalt(getCobaltInstance());
+      setRemember(p.rememberSession); setCobalt(getCobaltInstance());
     };
     read();
     const off = subscribeStorage(read);
     window.addEventListener(EV.settingsUpdated, read);
     return () => { off(); window.removeEventListener(EV.settingsUpdated, read); };
+  }, []);
+  useEffect(() => {
+    const legacy = takeLegacySessionId(); // move an ID saved by the old page-storage version into the cookie
+    void (legacy ? sessionApi("POST", { sessionId: legacy, remember: getPrefs().rememberSession }) : sessionApi("GET")).then((v) => setSessionSaved(Boolean(v)));
   }, []);
 
   const upd = (patch: Partial<Prefs>) => { setPrefs(patch); };
@@ -92,11 +105,15 @@ export default function SettingsScreen() {
     emit(EV.settingsUpdated); // keeps the header's theme button in sync
   }
 
-  function saveAdvanced() {
+  async function saveAdvanced() {
     const c = cobalt.trim();
     if (c && !HTTPS_URL.test(c)) { setCobaltErr(true); haptic("Error"); return; }
     setCobaltErr(false);
-    setSessionId(session.trim(), remember);
+    const sid = session.trim();
+    if (sid) {
+      if (!(await sessionApi("POST", { sessionId: sid, remember }))) { haptic("Error"); toast({ message: t("st.sessionErr") }); return; }
+      setSession(""); setSessionSaved(true); setPrefs({ rememberSession: remember }); // the field never shows the saved value
+    }
     setCobaltInstance(c);
     haptic("Success");
     toast({ message: t("st.saved"), tone: "success" });
@@ -169,7 +186,7 @@ export default function SettingsScreen() {
             <label className="stg-label" htmlFor="st-sid">{t("st.sessionLabel")}</label>
             <div className="stg-pw">
               <input id="st-sid" className="stg-input" type={showSession ? "text" : "password"} value={session} onChange={(e) => setSession(e.target.value)}
-                placeholder="e.g. 54321%3ABcD1234…" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={512} aria-describedby="st-sid-help st-sid-warn" />
+                placeholder={sessionSaved ? t("st.sessionSaved") : "e.g. 54321%3ABcD1234…"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={512} aria-describedby="st-sid-help st-sid-warn" />
               <button type="button" className="stg-eye" onClick={() => setShowSession((s) => !s)} aria-label={showSession ? t("st.sessionHide") : t("st.sessionShow")} aria-pressed={showSession}>
                 {showSession ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
               </button>
@@ -177,8 +194,8 @@ export default function SettingsScreen() {
             <p id="st-sid-help" className="stg-help">{t("st.sessionHelp")}</p>
             <p id="st-sid-warn" className="stg-warn"><ShieldAlert size={18} strokeWidth={2} aria-hidden="true" /> <span>{t("st.sessionWarn")}</span></p>
             <Toggle title={t("st.remember")} desc={t("st.rememberD")} checked={remember} onChange={setRemember} />
-            {session && (
-              <button type="button" className="stg-textbtn stg-textbtn--danger" onClick={() => { setSession(""); setSessionId("", false); setRemember(false); toast({ message: t("st.sessionRemoved") }); }}>
+            {sessionSaved && (
+              <button type="button" className="stg-textbtn stg-textbtn--danger" onClick={() => { void sessionApi("DELETE"); setSession(""); setSessionSaved(false); setRemember(false); setPrefs({ rememberSession: false }); toast({ message: t("st.sessionRemoved") }); }}>
                 {t("st.sessionRemove")}
               </button>
             )}
@@ -203,7 +220,7 @@ export default function SettingsScreen() {
           </Row>
           <Row title={t("st.reset")} desc={t("st.resetD")}>
             <button type="button" className="stg-danger" aria-live="polite"
-              onClick={() => twoStep("reset", () => { resetAllLocalData(); setSession(""); setRemember(false); setCobalt(""); setSound(false); }, t("st.resetDone"))}>
+              onClick={() => twoStep("reset", () => { resetAllLocalData(); void sessionApi("DELETE"); setSession(""); setSessionSaved(false); setRemember(false); setCobalt(""); setSound(false); }, t("st.resetDone"))}>
               {confirm === "reset" ? t("hs.confirm") : t("st.resetBtn")}
             </button>
           </Row>

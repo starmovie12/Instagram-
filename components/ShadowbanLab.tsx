@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { AtSign, Radar, AlertTriangle, ShieldCheck, ShieldAlert, ShieldX, CheckCircle2, XCircle } from "lucide-react";
 import { isBannedHashtag } from "@/lib/banned-hashtags";
+import { hashtagsIn } from "@/lib/hashtags";
 
 type Signal = { ok: boolean; label: string; detail: string };
 type Report = {
@@ -53,7 +54,7 @@ function analyse(j: { username: string; followers: number; postsList: FeedPost[]
 
   // 3) Risky hashtags in recent captions
   const tags = new Set<string>();
-  for (const p of posts.slice(0, 6)) for (const m of p.caption.match(/#[\p{L}\p{N}_]+/gu) ?? []) if (isBannedHashtag(m)) tags.add(m.toLowerCase());
+  for (const p of posts.slice(0, 6)) for (const m of hashtagsIn(p.caption)) if (isBannedHashtag(m)) tags.add(m.toLowerCase());
   const risky = [...tags];
   signals.push({
     ok: risky.length === 0,

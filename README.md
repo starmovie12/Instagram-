@@ -139,11 +139,12 @@ around the paste box, which only spins while a link is being fetched.
   `scripts/check-colors.mjs` fails the build on raw colours outside the token layer.
 - **Contrast** — every text/background pair is checked in both themes (`npm run contrast`).
 - **Type** — system UI stack; weight 600 for headings and buttons, sentence-case labels.
-- **Motion** — `app/motion.css`: one easing curve, 120–480 ms, transform/opacity only
-  (`scripts/check-css.mjs` enforces it), loops only for live states, full
+- **Motion** — `app/motion.css`: keyframe animations use transform/opacity only and never
+  `transition: all` (`scripts/check-css.mjs` enforces both), loops only for live states, full
   `prefers-reduced-motion` fallbacks.
-- **States** — every downloader has idle, detecting, loading (skeleton), result, empty,
-  error (with retry countdown) and offline states; covered by `e2e/downloader.spec.ts`.
+- **States** — the downloader's states (idle, detecting, loading, result, carousel, private /
+  not found, rate limited, offline, wrong app, iOS save) are listed with their e2e coverage in
+  `docs/design/redesign-spec.md`.
 
 ## 🔧 When the extractor breaks (every 2–4 weeks — expected!)
 

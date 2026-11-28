@@ -28,6 +28,9 @@ export async function checkRate(
     slidingHit(`rla:${route}:${s.ipHash}`, profile.windowMs, now),
   ]);
   const limited = mine > limit || agg > profile.aggregate;
-  const retryAfter = Math.ceil((profile.windowMs - (now % profile.windowMs)) / 1000);
-  return { limited, retryAfter: Math.max(1, retryAfter) };
+  // The estimate carries this window's hits into the next one (weight 1 → 0), so waiting only for the
+  // fixed window to end would limit the retry again. Wait until the carried count leaves room for one hit.
+  const carry = (count: number, max: number) => (count > max ? 1 - (max - 1) / count : 0);
+  const waitMs = profile.windowMs - (now % profile.windowMs) + Math.max(carry(mine, limit), carry(agg, profile.aggregate)) * profile.windowMs;
+  return { limited, retryAfter: Math.max(1, Math.ceil(waitMs / 1000)) };
 }

@@ -595,7 +595,7 @@ live documentation with the installed **Agent-Reach** reader (sitemaps: *"Google
 | Missing structured data | Home: `WebSite` + `Organization` (logo) alongside `WebApplication`; app pages: `BreadcrumbList` (Home › Tools › page, names from the registry); blog posts: `BlogPosting` + `BreadcrumbList`; HowTo steps use the current button names. |
 | Route checks | One `<h1>` per checked page; route diff: zero losses. |
 
-**Owner decision needed (not changed):** `next.config.ts` (your 14 Oct commit) sends
+**Superseded by §3.10e (the sitemap now filters noindexed routes):** `next.config.ts` (your 14 Oct commit) sends
 `X-Robots-Tag: noindex, nofollow` for 74 routes, including the six app pages (Facebook, TikTok, X,
 Pinterest, Threads, YouTube-thumbnail downloaders) and most tools, while those URLs are still in the
 sitemap (migration rule 3 keeps every sitemap entry). Search Console reports that as "Submitted URL
@@ -628,16 +628,57 @@ list (`isNoindex` is ready in `lib/seo-noindex.ts`, which both the header and th
   `/`, `/tools`, `/instagram-downloader`, `/how-to-download`, `/reels-downloader`, `/blog`. The
   Lighthouse CLI could not run in this sandbox. CI runs it as an advisory job.
 
+### 3.10e Goldfish review (EGM) and fixes
+
+Two reviewers ran in clean contexts with the EGM persona files:
+
+- **zoom-out + design critic**, on `docs/design/redesign-spec.md`: 5 blockers, 13 majors, 11 nits;
+- **codebase-details**, checking each spec claim against the code: 3 blockers, 16 majors, 12 nits.
+
+Every finding was checked against the code before acting. The ones confirmed in code were
+fixed:
+
+| Finding | Fix | Check |
+|---|---|---|
+| The Session ID was kept in page storage while a third-party ad script runs in the same origin | HttpOnly, `SameSite=Strict` cookie scoped to `/api`, set by the new `/api/session` (GET/POST/DELETE behind `withGuard`). Extract and profile read it server-side. A value left in page storage moves into the cookie once. | `lib/ig-session.test.ts`; e2e: not readable from `document.cookie` or page storage |
+| A bare `?url=` link auto-saved a file without a click, including after a cross-app redirect | `manual` flag: links that did not come from the user's own action never auto-save | e2e covers both directions |
+| `Retry-After` ended before the sliding window cleared, so each retry earned another strike | Wait computed from the carried count | unit test: a retry at exactly `Retry-After` succeeds |
+| Parallel 429s on preview images (download proxy) or CSP reports could add up to a 1-hour ban | `strikeOnLimit: false` on those two routes; they are still rate-limited | — |
+| A DNS failure counted as an SSRF strike (3 in 5 minutes means a 24-hour ban) | `SafeFetchError("DNS")`, which returns a 502 and records no strike | — |
+| The OpenGraph fallback in `/api/extract` and the Facebook page fetches followed redirects to any host with no IP check (`l.facebook.com` passed the host check) | `safeFetch` / `safeFacebookFetch` (platform host + public IP on every hop, 2–3 MB body cap) | unit test: link redirector and foreign hosts refused |
+| **The branch put 84 noindexed URLs into the sitemap** (`main`: 31 URLs, none noindexed). §3.10b had this wrong: it said filtering would break rule 3 | `app/sitemap.ts` filters with `isNoindex`; the sitemap now has 37 URLs | route diff: 0 lost |
+| `m.instagram.com`, highlight share links (`/s/<base64>`) and Pinterest country domains: the client routed them, the server rejected them. Bare `/share/<code>` resolved to the profile "@share" | Normalised in the extract route (no change inside the extractor); `share` added to reserved Instagram paths | 3 router cases; API probe |
+| Hindi / Bengali / Thai hashtags cut to one letter (`\p{M}` missing) in 8 places | `lib/hashtags.ts` `hashtagsIn()` shared by the result panel and the tools; the extractor's own regex fixed too | unit test |
+| The retry countdown sat inside `role="alert"`, so it was re-announced every second | Only the message is the live region | — |
+| RTL pages flipped rtl → ltr → rtl on load | `lang`/`dir` are written when a locale is applied, not by a mount effect | — |
+| Video previews: the proxy dropped `Range`, and iOS needs 206 to play | Forwards a well-formed `Range`; passes back 206, `Content-Range`, `Accept-Ranges` | not testable offline |
+| The Home preview's gradient "Download HD" looked real and did nothing | Muted fill, `pointer-events: none`, visible "Example result" label | — |
+| A first-visit tour sheet opened over the paste box for visitors from search | Not auto-opened when the referrer is another site | e2e covers both directions |
+| "Links never stored" was not true as built: third-party engines, short links, on-device history | Copy now says "aren't kept on our servers". The privacy policy names the third-party services, short links, on-device storage, the Session ID cookie and the hashed IPs. | — |
+| CI allowed lint and build warnings; the log gate ignored IP and token variables | `eslint --max-warnings 0`; the CI build step fails on "Compiled with warnings"; the log gate covers IP/token/secret/password | planted violation caught |
+
+The spec was rewritten with Extraction, Alternatives considered, and Risks and limits sections,
+plus accurate claims on HowTo, ads, motion, states and e2e scope.
+
+**Recorded, not changed** (owner product decisions or larger than this PR):
+
+- the Social Bar ad (owner monetisation; check it on a phone after deploy);
+- honeypot bans keyed on IP alone (carrier-grade NAT risk; key on IP + user agent if logs show it);
+- 94 tools kept, with frozen titles;
+- Instagram-like brand colours (owner brief; trademark risk noted);
+- detail pages have a back bar, not the full header (PRD shell model);
+- motion durations in older tool stylesheets.
+
 ## Phase 4 — Report
 
 ### Route inventory (rule 3)
 
 `node scripts/route-inventory.mjs --diff docs/migration/routes-before.json routes-after.json` →
-**OK: zero routes, metadata, JSON-LD or sitemap entries lost** (131 routes, 135 crawled pages,
-121 sitemap URLs). There are 3 reviewed exceptions, listed in `docs/migration/route-diff-allowlist.json`:
-
-- Home's FAQPage moved to `/how-to-download` and to every app page.
-- `/history` dropped its FAQ JSON-LD. The page is noindex and is now a tab screen.
+**OK: zero routes, metadata, JSON-LD or sitemap entries lost** (132 routes including the new
+`/api/session`, 135 crawled pages, 37 sitemap URLs: `main`'s 31 plus 6 new indexable pages).
+There are 2 reviewed exceptions, listed in `docs/migration/route-diff-allowlist.json`. Both
+concern `/history`, which dropped its FAQ JSON-LD; the page is noindex and is now a tab screen.
+Home's FAQPage moved to `/how-to-download` and to every app page.
 
 ### First-load JS (kB, from the build logs)
 
@@ -659,17 +700,17 @@ App pages grew because they now carry the full downloader engine (one engine ser
 
 ### Gates at hand-off
 
-`npm run typecheck` 0 errors · `npm run lint` 0 errors / 0 warnings · `npm test` 141/141 ·
+`npm run typecheck` 0 errors · `npm run lint` (`--max-warnings 0`) clean · `npm test` 149/149 ·
 the three policy gates (colours, CSS, source) OK · `npm run build` 0 warnings ·
-`npm run budgets` OK · route diff OK · `npm run e2e` 38/38 (mobile + desktop).
+`npm run budgets` OK · route diff OK · `npm run e2e` 44/44 (mobile + desktop).
 
 ### Vercel settings
 
 | Variable | Needed? | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | **Yes** | The real `https://` domain. Placeholders are ignored (falls back to the production Vercel URL), but canonical URLs should name the real domain. |
-| `IP_HASH_SECRET` | Recommended | HMAC key for rate-limit subjects (see 3.8). |
-| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | Recommended | Shared rate-limit and ban store across instances; without them each instance keeps its own memory store. Also powers short links. |
+| `IP_HASH_SECRET` | **Yes (production)** | HMAC key for rate-limit subjects (see 3.8). Without it each instance picks a random key, so the same client gets a different subject on every instance. |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | **Yes (production)** | Shared rate-limit and ban store across instances. Without them, limits and bans apply per instance only, and middleware skips its early ban check. Also powers short links. |
 | `INSTAGRAM_SESSION_ID`, `COBALT_INSTANCE`, `COBALT_API_KEY`, `FALLBACK_API_*` | Optional | Extra extraction engines. Instagram works without them, and they raise the success rate. |
 | `EXTRA_DOWNLOAD_HOSTS` | Optional | Extra CDN hosts the download proxy may fetch. |
 | `GEMINI_API_KEY` | For AI tools | Unchanged. |
@@ -680,5 +721,14 @@ allows 60 s functions (otherwise Vercel caps them at the plan limit). No env var
 
 ### Owner decisions still open
 
-1. Noindex routes that are still in the sitemap. Pick option (a) or (b) in §3.10b.
-2. CSP is report-only. Switch it to enforce once the reports in `/api/csp-report` are clean for a week.
+1. **Which noindexed pages to open to Google.** The sitemap now leaves out every route in
+   `lib/seo-noindex.ts`, so Search Console stays clean. Recommended: remove the six app pages
+   (Facebook, TikTok, X, Pinterest, Threads, YouTube thumbnail) and the Hindi pages from that
+   list. They have full content and exist for search. Each one removed reappears in the sitemap
+   automatically.
+2. **Privacy policy.** It was rewritten to match the code (it names the third-party extraction
+   services). Please review the wording.
+3. **CSP** is report-only. Switch it to enforce once the reports in `/api/csp-report` are clean
+   for a week.
+4. **Reliable extraction.** Set `INSTAGRAM_SESSION_ID` (a separate account) or a self-hosted
+   `COBALT_INSTANCE`. Then measure success on a Vercel preview with a fixed set of links.

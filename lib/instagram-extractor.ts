@@ -1,4 +1,5 @@
 import { getLiveConfig } from './runtime-config';
+import { readTextCapped, safeFacebookFetch } from './security/safeFetch';
 
 const ENCODING_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
@@ -470,18 +471,17 @@ async function fetchViaNativeFacebook(url: string, id: string) {
   const targetUrlResolved = await resolveFacebookShortlink(url);
 
   async function parseHtml(targetUrl: string, userAgent: string) {
-    const res = await fetch(targetUrl, {
-      redirect: 'follow',
+    // safeFetch: redirects stay on Facebook and public IPs (a user link can't bounce us to another host)
+    const res = await safeFacebookFetch(targetUrl, {
       headers: {
         'User-Agent': userAgent,
         Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         'Accept-Language': 'en-US,en;q=0.9',
       },
-      signal: AbortSignal.timeout(10000),
-    });
+    }, 10000).catch(() => null);
 
-    if (!res.ok) return null;
-    const html = await res.text();
+    if (!res || !res.ok) return null;
+    const html = await readTextCapped(res, 3_000_000);
 
     const rawTitle =
       getMetaContent(html, 'og:title') ||
@@ -1186,7 +1186,7 @@ export type ProfileFeedResult = ProfileResult & { postsList: FeedPost[]; hasMore
 // extractor internals). Confined to this file; no `any` crosses the module boundary.
 type Any = any;
 
-const HASHTAG_RE = /#[\p{L}\p{N}_]+/gu;
+const HASHTAG_RE = /#[\p{L}\p{M}\p{N}_]+/gu;
 const MENTION_RE = /@[A-Za-z0-9_.]+/g;
 const uniq = (a: string[]) => Array.from(new Set(a));
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);

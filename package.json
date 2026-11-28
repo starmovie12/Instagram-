@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "test": "tsx --test lib/*.test.ts",
     "tokens": "tsx scripts/gen-tokens.ts",
     "contrast": "tsx scripts/contrast-audit.ts",

@@ -4,6 +4,7 @@ import { AtSign, Activity, AlertTriangle, BadgeCheck, CheckCircle2, AlertCircle,
 import AdFrame from "./AdFrame";
 import { fmt, dl, type ProfileFeed } from "@/lib/media";
 import { useI18n } from "@/lib/i18n";
+import { hashtagsIn } from "@/lib/hashtags";
 
 type Mode = "engagement" | "audit";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -29,7 +30,7 @@ function compute(d: ProfileFeed): Metrics {
   const comments = posts.map((p) => p.comments);
   const avgLikes = avg(likes), avgComments = avg(comments);
   const erPct = d.followers > 0 ? ((avgLikes + avgComments) / d.followers) * 100 : 0;
-  const hashtags = posts.map((p) => (p.caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).length);
+  const hashtags = posts.map((p) => hashtagsIn(p.caption).length);
   const capLens = posts.map((p) => p.caption.length);
   const times = posts.map((p) => p.takenAt).filter(Boolean).map((t) => new Date(t * 1000));
   const bestHour = times.length ? mode(times.map((t) => t.getHours())) : null;

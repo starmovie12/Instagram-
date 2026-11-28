@@ -11,23 +11,30 @@ Motion: one easing curve, transform/opacity only, loops only for live states,
 reduced-motion fallbacks. `globals.css` 1,833 → 141 lines; 85 unused tokens removed.
 
 **Downloads.** Fallback engines for Instagram and Facebook (the live failures were the old
-`main` lacking them). Downloader states: idle steps, detecting, skeleton loading, result,
-empty, error with retry countdown, offline.
+`main` lacking them; some engines are third-party services, now named in the privacy policy).
+Accepts `m.instagram.com`, highlight share links and Pinterest country domains. Hindi,
+Bengali and Thai hashtags stay whole. A link someone else wrote (`?url=`) shows the result but
+never saves a file without a tap. iOS gets byte ranges for video previews.
 
 **SEO.** Canonical origin can no longer be a placeholder domain (`lib/site-url.ts`); og:url
 per page; JSON-LD WebApplication, WebSite, Organization, FAQPage, HowTo, BreadcrumbList and
-BlogPosting; stable sitemap `lastmod`; `/tools` hub server-rendered with every tool link;
-one h1 per page.
+BlogPosting; sitemap lists only indexable URLs (noindexed routes left out) with a stable
+`lastmod`; `/tools` hub server-rendered with every tool link; one h1 per page; the first-visit
+tour no longer opens over the paste box for visitors from search.
 
 **Security & PWA.** API perimeter (origin/fetch-site checks, rate limits, honeypots, HMAC
-subjects, tarpit) on every route; CSP (report-only) and security headers; service worker v4
+subjects, tarpit) on every route; `Retry-After` that really clears; preview bursts never turn
+into bans. The optional Instagram Session ID lives in an HttpOnly cookie that page scripts
+can't read. Outbound OpenGraph and Facebook page fetches go through `safeFetch` (platform hosts
+and public IPs on every redirect). CSP (report-only) and security headers; service worker v4
 (network-first navigations, path-only cache keys, offline page).
 
-**QA & CI.** ESLint 9 flat config (0 errors, 0 warnings); policy gates for raw colours,
+**QA & CI.** ESLint 9 flat config (`--max-warnings 0`); policy gates for raw colours,
 CSS motion, `innerHTML`/content claims/log hygiene; first-load JS budgets; route-inventory
-diff (zero routes, metadata, JSON-LD or sitemap entries lost); Playwright e2e on mobile and
-desktop (home, downloader states, quality, security headers); GitHub Actions CI with an
-advisory Lighthouse job; k6 stress scripts. Unused components and libs removed.
+diff (zero routes, metadata, JSON-LD or sitemap entries lost); 149 unit tests; 44 Playwright
+e2e tests on mobile and desktop; GitHub Actions CI that also fails on build warnings, with an
+advisory Lighthouse job; k6 stress scripts. Two independent EGM reviews; their findings are
+fixed or recorded in `docs/design/redesign-spec.md`. Unused components and libs removed.
 
 ## UI/UX Redesign (PRD_Website_UI_UX_Redesign) — app-shell release
 

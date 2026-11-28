@@ -6,9 +6,10 @@
  */
 import net from "node:net";
 import { isPrivateIp } from "../safe-url";
+import { platformOfHost } from "../platforms";
 
 export class SafeFetchError extends Error {
-  constructor(public reason: "SSRF" | "REDIRECTS" | "TOO_LARGE") { super(reason); }
+  constructor(public reason: "SSRF" | "REDIRECTS" | "TOO_LARGE" | "DNS") { super(reason); }
 }
 
 async function hopIsSafe(u: URL, allow: (u: URL) => boolean): Promise<boolean> {
@@ -22,7 +23,7 @@ async function hopIsSafe(u: URL, allow: (u: URL) => boolean): Promise<boolean> {
     const addrs = await lookup(host, { all: true });
     return addrs.length > 0 && !addrs.some((a) => isPrivateIp(a.address));
   } catch {
-    return false;
+    throw new SafeFetchError("DNS"); // a lookup failure is an outage, not an attack — never a ban strike
   }
 }
 
@@ -57,4 +58,10 @@ export async function readTextCapped(res: Response, maxBytes = 2 * 1024 * 1024):
     chunks.push(value);
   }
   return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
+/** Facebook page fetches: every hop stays on Facebook (never its l./lm. link redirector) and on a public IP. */
+const onFacebook = (u: URL) => platformOfHost(u.hostname)?.id === "facebook" && !/^lm?\.facebook\.com$/i.test(u.hostname);
+export function safeFacebookFetch(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  return safeFetch(url, init, { allow: onFacebook, timeoutMs });
 }

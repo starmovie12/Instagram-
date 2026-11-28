@@ -18,3 +18,13 @@ test("Home explains an unsupported link and offers the supported apps", async ({
   await expect(page.locator(".slb__msg-text")).toBeVisible();
   await expect(page.locator(".slb__app-chip").first()).toBeVisible();
 });
+
+test("a first-time visitor from search gets the paste box, not a tour sheet; a direct first visit gets the tour", async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem("ig.tourDone")); // runs after the fixture's "tour done"
+  await page.goto("/", { referer: "https://www.google.com/" });
+  await page.waitForTimeout(2000); // the tour would open after 1.2 s
+  await expect(page.locator("dialog[aria-labelledby=\"tour-title\"]")).not.toBeVisible();
+  await page.goto("about:blank");
+  await page.goto("/");
+  await expect(page.locator("dialog[aria-labelledby=\"tour-title\"]")).toBeVisible({ timeout: 5000 });
+});

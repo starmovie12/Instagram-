@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { sessionFromCookies } from "@/lib/ig-session";
 import { withGuard, type GuardContext } from "@/lib/security/guard";
 import {
   extractProfile,
@@ -91,7 +92,7 @@ async function handle(req: NextRequest, r: ProfileRequest) {
 /** GET /api/profile?username=xyz  (purana GoldenBar flow pehle GET try karta hai) → DP/profile */
 async function handleGET(req: NextRequest) {
   const username = req.nextUrl.searchParams.get("username") ?? "";
-  return handle(req, { type: "dp", username, highlightId: "", sessionId: null });
+  return handle(req, { type: "dp", username, highlightId: "", sessionId: sessionFromCookies(req.cookies) });
 }
 
 /** PRD §21.1 step 6 — bounded fields; unknown keys are dropped (≈15 tools call this route). */
@@ -111,8 +112,8 @@ async function handlePOST(req: NextRequest, ctx: GuardContext) {
   const username = parsed.data.username ?? "";
   // Purana GoldenBar sirf { username } bhejta hai (type nahi) — usse DP maano.
   const type = parsed.data.type || (username ? "dp" : "");
-  // Session ID: sirf POST body, log/store/echo nahi
-  return handle(req, { type, username, highlightId: parsed.data.highlightId ?? "", sessionId: parsed.data.sessionId || null });
+  // Session ID: HttpOnly cookie from Settings (body still accepted); never logged, stored or echoed
+  return handle(req, { type, username, highlightId: parsed.data.highlightId ?? "", sessionId: parsed.data.sessionId || sessionFromCookies(req.cookies) });
 }
 
 /* PRD §21.1 perimeter: origin · ban · tarpit · rate limit · headers · structured log */

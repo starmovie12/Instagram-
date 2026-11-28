@@ -32,6 +32,9 @@ export type GuardOptions = {
   origin?: "same" | "any";
   /** Error body shape the route's existing clients parse. "object" = { error: { code, message } }. */
   errorShape?: "string" | "object";
+  /** Count a 429 toward the RATE_LIMITED ban rule. Default true; false where 429s come in parallel
+   *  bursts from passive loads (preview images, browser CSP reports) rather than from user actions. */
+  strikeOnLimit?: boolean;
 };
 export type GuardContext = { traceId: string; ipHash: string; signal: (type: SignalType) => Promise<void> };
 type Handler<P> = (req: NextRequest, ctx: GuardContext, route: P) => Promise<Response> | Response;
@@ -113,7 +116,7 @@ export function withGuard<P = unknown>(route: string, opts: GuardOptions, handle
     // 5 — rate limit
     const rate = await checkRate(route, profile, subject, origin.halfBudget);
     if (rate.limited) {
-      await signal("RATE_LIMITED");
+      if (opts.strikeOnLimit !== false) await signal("RATE_LIMITED");
       const n = await incr(`pen:${subject.ipHash}`, 600_000);
       await tarpit(subject.ipHash, penaltyMs(n - 1));
       return fail("RATE_LIMITED", 429, { "Retry-After": String(rate.retryAfter) });

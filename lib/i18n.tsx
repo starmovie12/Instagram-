@@ -35,7 +35,7 @@ type Keys =
   | "ws.paste" | "ws.download" | "ws.fetching" | "ws.inputLabel" | "ws.types" | "ws.more" | "ws.moreTitle" | "ws.autoSelected" | "ws.detected" | "ws.change" | "ws.recent" | "ws.recentTitle" | "ws.regrab" | "ws.delete" | "ws.removed" | "ws.undo" | "ws.redirect" | "ws.mismatch" | "ws.mismatchGo" | "ws.kindMismatch" | "ws.switchTo" | "ws.useAuto" | "ws.wrongLink" | "ws.findOn" | "ws.extra" | "ws.started" | "ws.ready" | "ws.offline" | "ws.offlineRetry" | "ws.offlineCancel" | "ws.offlineHistory" | "ws.hintTitle" | "ws.hint1" | "ws.hint2" | "ws.hint3" | "res.ready" | "res.downloadHd" | "res.downloadAll" | "res.downloadItem" | "res.dp" | "res.quality" | "res.qualityTitle" | "res.more" | "res.thumb" | "res.audio" | "res.share" | "res.caption" | "res.copyCaption" | "res.copyTags" | "res.copied" | "res.readMore" | "res.readLess" | "res.mentions" | "res.another" | "res.packing" | "res.zipFailed" | "res.iosHint" | "res.views" | "res.likes" | "err.private.t" | "err.private.b" | "err.invalid.t" | "err.invalid.b" | "err.rate.t" | "err.rate.b" | "err.story.t" | "err.story.b" | "err.down.t" | "err.down.b" | "err.notfound.t" | "err.notfound.b" | "err.banned.t" | "err.banned.b" | "err.contact" | "err.pasteAnother" | "err.retry" | "err.viewProfile"
   | "ws.ph.story" | "ws.ph.profile" | "ws.ph.highlights" | "ws.ph.audio" | "ws.features" | "ws.result" | "ws.loading" | "res.tooBig" | "res.verified" | "res.itemAlt" | "res.dpAlt" | "res.followers" | "res.following" | "res.posts" | "res.saved" | "pe.stories" | "pe.highlights" | "pe.noHighlights" | "pe.nothing" | "pe.highlight" | "pe.storyAlt" | "pe.label"
   | "err.retryIn" | "err.offline.t"
-  | "hs.title" | "hs.saved" | "hs.filter" | "hs.all" | "hs.moreApps" | "hs.regrab" | "hs.delete" | "hs.removed" | "hs.item" | "hs.clearAll" | "hs.clearAllHistory" | "hs.confirm" | "hs.cleared" | "hs.local" | "hs.emptyT" | "hs.emptyB" | "hs.emptyCta" | "hs.media" | "st.title" | "st.appearance" | "st.language" | "st.dark" | "st.solid" | "st.solidD" | "st.downloads" | "st.autoFetch" | "st.autoFetchD" | "st.autoRoute" | "st.autoRouteD" | "st.autoSave" | "st.autoSaveD" | "st.quality" | "st.qualityHd" | "st.qualitySaver" | "st.clipboard" | "st.clipboardD" | "st.sound" | "st.haptics" | "st.hapticsD" | "st.hapticsIos" | "st.advanced" | "st.sessionLabel" | "st.sessionHelp" | "st.sessionWarn" | "st.sessionShow" | "st.sessionHide" | "st.remember" | "st.rememberD" | "st.sessionRemove" | "st.sessionRemoved" | "st.cobaltLabel" | "st.cobaltHelp" | "st.cobaltErr" | "st.save" | "st.saved" | "st.storage" | "st.clearHistory" | "st.clearHistoryD" | "st.clear" | "st.reset" | "st.resetD" | "st.resetBtn" | "st.resetDone" | "st.links" | "st.support" | "st.version"
+  | "hs.title" | "hs.saved" | "hs.filter" | "hs.all" | "hs.moreApps" | "hs.regrab" | "hs.delete" | "hs.removed" | "hs.item" | "hs.clearAll" | "hs.clearAllHistory" | "hs.confirm" | "hs.cleared" | "hs.local" | "hs.emptyT" | "hs.emptyB" | "hs.emptyCta" | "hs.media" | "st.title" | "st.appearance" | "st.language" | "st.dark" | "st.solid" | "st.solidD" | "st.downloads" | "st.autoFetch" | "st.autoFetchD" | "st.autoRoute" | "st.autoRouteD" | "st.autoSave" | "st.autoSaveD" | "st.quality" | "st.qualityHd" | "st.qualitySaver" | "st.clipboard" | "st.clipboardD" | "st.sound" | "st.haptics" | "st.hapticsD" | "st.hapticsIos" | "st.advanced" | "st.sessionLabel" | "st.sessionHelp" | "st.sessionWarn" | "st.sessionShow" | "st.sessionHide" | "st.remember" | "st.rememberD" | "st.sessionRemove" | "st.sessionRemoved" | "st.sessionSaved" | "st.sessionErr" | "st.cobaltLabel" | "st.cobaltHelp" | "st.cobaltErr" | "st.save" | "st.saved" | "st.storage" | "st.clearHistory" | "st.clearHistoryD" | "st.clear" | "st.reset" | "st.resetD" | "st.resetBtn" | "st.resetDone" | "st.links" | "st.support" | "st.version"
   | "tour.label" | "tour.s1t" | "tour.s1b" | "tour.s2t" | "tour.s2b" | "tour.s3t" | "tour.s3b" | "tour.step" | "tour.skip" | "tour.next" | "tour.done" | "install.title" | "install.body" | "install.cta" | "install.later"
   | "offline.title" | "offline.body" | "offline.retry" | "offline.history" | "offline.tip";
 
@@ -46,7 +46,7 @@ const EN: Record<Keys, string> = {
   userPlaceholder: "Enter @username or profile URL",
   download: "Download", fetching: "Fetching…", paste: "Paste", search: "Search", view: "View",
   invalidLink: "That doesn't look like an Instagram link. Paste one like instagram.com/reel/…",
-  trust: "No login · Public content only · Links are never stored",
+  trust: "No login · Public content only · Links aren’t kept on our servers",
   errPrivateT: "This account is private.", errPrivateB: "InstaGrab fetches public content only.",
   errInvalidT: "That's not an Instagram link.", errInvalidB: "Paste one like instagram.com/reel/…",
   errDownT: "Instagram changed something on their side.", errDownB: "We're patching it — usually done within hours. Try again soon.",
@@ -293,14 +293,16 @@ const EN: Record<Keys, string> = {
   "st.hapticsIos": "iPhone/iPad browsers have no vibration support",
   "st.advanced": "Advanced — power users",
   "st.sessionLabel": "Instagram Session ID (optional)",
-  "st.sessionHelp": "Optional. Saved only for this tab unless you turn on Remember. Can improve reliability for public content. Never works for private accounts.",
-  "st.sessionWarn": "A Session ID works like your Instagram login. Never share it, prefer a separate account, and remember that third-party ad scripts run on this site.",
+  "st.sessionHelp": "Optional. Kept in a secure cookie that no script on this page can read, cleared when the browser closes unless you turn on Remember. Can improve reliability for public content. Never works for private accounts.",
+  "st.sessionWarn": "A Session ID works like your Instagram login. Never share it, and prefer a separate account.",
   "st.sessionShow": "Show Session ID",
   "st.sessionHide": "Hide Session ID",
   "st.remember": "Remember on this device",
-  "st.rememberD": "Off: cleared when this tab closes",
+  "st.rememberD": "Off: cleared when the browser closes. On: kept for 30 days",
   "st.sessionRemove": "Remove Session ID",
   "st.sessionRemoved": "Session ID removed",
+  "st.sessionSaved": "Saved. Hidden from this page",
+  "st.sessionErr": "That doesn't look like a Session ID",
   "st.cobaltLabel": "Custom Cobalt instance URL (optional)",
   "st.cobaltHelp": "Add a self-hosted Cobalt endpoint as an extra multi-platform fallback resolver.",
   "st.cobaltErr": "Only an https:// address works (e.g. https://cobalt.yourdomain.com)",
@@ -382,8 +384,16 @@ const Ctx = createContext<I18n>({ lang: "en", setLang: () => {}, t: (k, p) => tr
 export function LangProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Locale>("en");
 
-  /** Switch only once the dictionary is in memory — no English flash mid-switch. */
-  const apply = (l: Locale) => { void loadLocale(l).then(() => setLangState(l)); };
+  /** Switch only once the dictionary is in memory — no English flash mid-switch. <html lang/dir> is written
+   *  here, not in a mount effect: the pre-paint script already set them, and writing the initial "en" would
+   *  flip RTL pages to LTR and back while the dictionary loads. */
+  const apply = (l: Locale) => {
+    void loadLocale(l).then(() => {
+      setLangState(l);
+      document.documentElement.lang = l;
+      document.documentElement.dir = (RTL_LANGS as readonly string[]).includes(l) ? "rtl" : "ltr"; // PRD A15
+    });
+  };
 
   useEffect(() => {
     try {
@@ -401,11 +411,6 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     apply(l);
     try { localStorage.setItem("ig-lang", l); } catch {}
   }
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = (RTL_LANGS as readonly string[]).includes(lang) ? "rtl" : "ltr"; // PRD A15
-  }, [lang]);
 
   const t = (k: Keys, params?: I18nParams) => translate(lang, k, params);
 

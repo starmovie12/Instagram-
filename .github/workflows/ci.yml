@@ -39,8 +39,10 @@ jobs:
           node scripts/check-colors.mjs
           node scripts/check-css.mjs
           node scripts/check-source.mjs
-      - name: Build
-        run: npm run build | tee build.log
+      - name: Build (no warnings)
+        run: |
+          npm run build | tee build.log
+          if grep -q "Compiled with warnings" build.log; then echo "::error::next build reported warnings"; exit 1; fi
       - name: First-load JS budgets
         run: npm run budgets
       - name: Route inventory — no page, metadata, JSON-LD or sitemap entry lost

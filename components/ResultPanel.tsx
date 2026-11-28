@@ -18,8 +18,8 @@ import { useI18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 import type { PlatformDef } from "@/lib/platforms";
 import { triggerDownload } from "@/lib/download";
+import { hashtagsIn } from "@/lib/hashtags";
 
-const HASHTAG_RE = /#[\p{L}\p{N}_]+/gu;
 const MENTION_RE = /(?:^|[^\w.])@([A-Za-z0-9_.]{1,30})/g;
 /** E-8: above this the browser should stream the file itself instead of us buffering it. */
 export const MAX_BUFFER_BYTES = 150 * 1024 * 1024;
@@ -71,7 +71,7 @@ export default function ResultPanel({
   const captionRef = useRef<HTMLParagraphElement>(null);
 
   const caption = result.caption ?? "";
-  const hashtags = useMemo(() => unique(caption.match(HASHTAG_RE) ?? []), [caption]);
+  const hashtags = useMemo(() => unique(hashtagsIn(caption)), [caption]);
   const mentions = useMemo(() => unique(Array.from(caption.matchAll(MENTION_RE), (m) => "@" + m[1])), [caption]);
   const media = useMemo(() => result.media ?? [], [result.media]);
   const isProfile = result.type === "profile";

@@ -171,15 +171,12 @@ export function applyDocumentPrefs(p: Prefs = getPrefs()) {
 export function isSoundOn(): boolean { return lsGet(K.sound) === "1"; }
 
 /* ── Advanced: Session ID (PRD §13.3, D17) + Cobalt ── */
-/** Session ID: `sessionStorage` by default; `localStorage` only with "Remember on this device". */
-export function getSessionId(): string {
-  return ssGet(K.session) ?? lsGet(K.session) ?? "";
-}
-export function setSessionId(id: string, remember: boolean) {
-  const v = id.trim();
+/** The Session ID now lives in an HttpOnly cookie (lib/ig-session.ts, /api/session). This reads a value
+ *  saved by the old page-storage version once and deletes it, so Settings can move it to the cookie. */
+export function takeLegacySessionId(): string {
+  const v = ssGet(K.session) ?? lsGet(K.session) ?? "";
   ssRemove(K.session); lsRemove(K.session);
-  if (v) { if (remember) lsSet(K.session, v); else ssSet(K.session, v); }
-  setPrefs({ rememberSession: remember });
+  return v;
 }
 export function getCobaltInstance(): string { return lsGet(K.cobalt) ?? ""; }
 export function setCobaltInstance(url: string) {

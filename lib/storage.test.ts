@@ -98,14 +98,12 @@ test("handoff is read-once: key deleted before parsing", () => {
   assert.equal(ss.getItem(S.K.handoff), null);
 });
 
-test("Session ID: sessionStorage by default, localStorage only with Remember (D17)", () => {
-  S.setSessionId("abc%3A123", false);
-  assert.equal(ss.getItem(S.K.session), "abc%3A123");
+test("Session ID: a value left in page storage by the old version is taken once and deleted (D17)", () => {
+  // legacy page-storage value is read once and deleted (Settings moves it to the HttpOnly cookie)
+  ls.setItem(S.K.session, "abc%3A123");
+  assert.equal(S.takeLegacySessionId(), "abc%3A123");
   assert.equal(ls.getItem(S.K.session), null);
-  S.setSessionId("abc%3A123", true);
-  assert.equal(ls.getItem(S.K.session), "abc%3A123");
-  assert.equal(ss.getItem(S.K.session), null);
-  assert.equal(S.getSessionId(), "abc%3A123");
+  assert.equal(S.takeLegacySessionId(), "");
 });
 
 test("prefs: invalid stored value falls back to defaults; corrections never store links", () => {

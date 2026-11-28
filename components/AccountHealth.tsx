@@ -4,6 +4,7 @@ import { AtSign, HeartPulse, AlertTriangle, BadgeCheck, Copy, Check } from "luci
 import AdFrame from "./AdFrame";
 import { fmt, dl, type ProfileFeed } from "@/lib/media";
 import { useI18n } from "@/lib/i18n";
+import { hashtagsIn } from "@/lib/hashtags";
 
 function avg(ns: number[]) { return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0; }
 
@@ -39,7 +40,7 @@ function analyze(d: ProfileFeed): { total: number; grade: string; pillars: Pilla
 
   // 4 — Profile craft (25)
   const capLen = avg(posts.map((p) => p.caption.length));
-  const tags = avg(posts.map((p) => (p.caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).length));
+  const tags = avg(posts.map((p) => hashtagsIn(p.caption).length));
   const craft = Math.round(Math.min(25,
     (d.biography ? 8 : 0) +
     (capLen >= 60 ? 8 : capLen >= 20 ? 4 : 0) +

@@ -13,12 +13,13 @@ export default function HomeHero({ children }: { children: React.ReactNode }) {
         <h1 id="hh-title" className="hh__title">Instagram downloader for reels, stories and posts</h1>
         <p className="hh__lead">
           Paste a link from Instagram, Facebook, TikTok, YouTube, Pinterest, X or Threads. You get the file in HD,
-          its caption and every hashtag. No login, and links are never stored.
+          its caption and every hashtag. No login, and your links aren’t kept on our servers.
         </p>
         {children}
       </div>
 
       <div className="hh__visual" aria-hidden="true">
+        <p className="hh__note">Example result</p>
         <div className="hp">
           <div className="hp__media">
             <span className="hp__sky" />

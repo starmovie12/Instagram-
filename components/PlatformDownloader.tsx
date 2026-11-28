@@ -44,7 +44,8 @@ type Banner =
   | { k: "wrong" }
   | { k: "incomplete" }
   | { k: "hint" };
-type RunOpts = { mode?: string; kind?: string; force?: boolean; pill?: string };
+/** manual: the link came from a bare `?url=` someone else wrote — show the result, never auto-save a file. */
+type RunOpts = { mode?: string; kind?: string; force?: boolean; pill?: string; manual?: boolean };
 
 /** detector kind → pill id */
 const KIND_TO_PILL: Record<string, string> = {
@@ -216,7 +217,7 @@ export default function PlatformDownloader({
       requestAnimationFrame(reveal);
       // R7 / R8: single media + Auto-save
       const single = (r.data.media?.length ?? 0) === 1 && r.data.type !== "profile" && r.data.type !== "thumbnail";
-      if (single && getPrefs().autoSave && usedPill !== "audio") {
+      if (single && !opts.manual && getPrefs().autoSave && usedPill !== "audio") {
         if (isIosSafari()) setPulse(true);
         else {
           const m = r.data.media![0];
@@ -231,7 +232,7 @@ export default function PlatformDownloader({
   }, [platform, pathname, def]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── routing checks (R3/R4/R5/R6), then fetch ── */
-  const start = useCallback((raw: string, o: { redirected?: boolean; kindHint?: string; pill?: string; force?: boolean } = {}) => {
+  const start = useCallback((raw: string, o: { redirected?: boolean; kindHint?: string; pill?: string; force?: boolean; manual?: boolean } = {}) => {
     const p = o.pill ?? pillRef.current;
     let route: Route = resolveRoute(raw, { allowBareUsername: platform === "instagram" });
     if (route.type === "batch") { // several links pasted on an app page → first one + notice
@@ -247,7 +248,8 @@ export default function PlatformDownloader({
     if (route.platform !== platform) {
       const target = platformById(route.platform)!;
       if (p === "auto" && !o.redirected && getPrefs().autoRoute) {
-        const handed = setHandoff({ url: route.url, kind: toHandoffKind(route.kind), src: "home" });
+        // a bare ?url= stays bare across the redirect (a handoff would count as the user's own action)
+        const handed = !o.manual && setHandoff({ url: route.url, kind: toHandoffKind(route.kind), src: "home" });
         toast({ message: t("ws.redirect", { app: target.name }), tone: "info" });
         const qs = new URLSearchParams({ src: "home", r: "1" }); // R13: redirect at most once
         if (route.kind) qs.set("kind", route.kind);
@@ -267,11 +269,11 @@ export default function PlatformDownloader({
     // R6: @username → profile DP (+ Stories / Highlights when that pill is active)
     if (platform === "instagram" && route.kind === "profile") {
       setProfileInit(p === "story" ? "stories" : p === "highlights" ? "highlights" : undefined);
-      void run(route.url.startsWith("@") ? route.url : raw, { mode: "profile", kind: "profile", force: o.force, pill: p });
+      void run(route.url.startsWith("@") ? route.url : raw, { mode: "profile", kind: "profile", force: o.force, pill: p, manual: o.manual });
       return;
     }
     setProfileInit(undefined);
-    void run(route.url, { kind: route.kind ?? o.kindHint, mode: p === "profile" ? "profile" : undefined, force: o.force, pill: p });
+    void run(route.url, { kind: route.kind ?? o.kindHint, mode: p === "profile" ? "profile" : undefined, force: o.force, pill: p, manual: o.manual });
   }, [platform, router, run, def, t]);
 
   /* ── boot: handoff / ?url= / kind preselect / offline queue (R2, R13–R15, MGF-2) ── */
@@ -293,7 +295,7 @@ export default function PlatformDownloader({
     if (link) {
       setInput(link);
       // From Home / History → always fetch. Plain ?url= → follow the Auto-fetch setting.
-      if (handoff || getPrefs().autoFetch) start(link, { redirected, kindHint: kind, pill: kp ?? pillRef.current });
+      if (handoff || getPrefs().autoFetch) start(link, { redirected, kindHint: kind, pill: kp ?? pillRef.current, manual: !handoff });
       try { window.history.replaceState(window.history.state, "", window.location.pathname); } catch { /* ignore */ }
       return;
     }

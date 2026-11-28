@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { REGISTRY } from "@/lib/registry";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 import { SITE_URL } from "@/lib/site-url";
+import { isNoindex } from "@/lib/seo-noindex";
 
 /** Last substantive content change of the static pages. Bump it when page copy changes — a lastmod
  *  that moves on every deploy teaches Google to ignore it. Blog posts use their own date. */
@@ -9,8 +10,8 @@ const CONTENT_UPDATED = new Date("2026-11-28T00:00:00.000Z");
 
 /**
  * Sitemap registry se banta hai (PRD §17.2) — naya tool jodte hi apne aap aata hai.
- * Noindex pages (history, settings, quick-action, coming-soon) stay out. Routes in lib/seo-noindex.ts are still
- * listed (migration rule: no sitemap entry is lost) — see MIGRATION_NOTES "SEO" for the owner decision this needs.
+ * Only indexable URLs are listed: routes the owner serves with `X-Robots-Tag: noindex` (lib/seo-noindex.ts)
+ * stay out, or Search Console reports "Submitted URL marked noindex". None of main's 31 sitemap URLs is noindexed.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = CONTENT_UPDATED;
@@ -23,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const hot = new Set(["/instagram-downloader", "/caption-extractor", "/hashtag-extractor", "/reels-downloader", "/story-downloader", "/photo-downloader"]);
   const seen = new Set<string>(top.map((t) => t.path));
   const tools = REGISTRY.filter((t) => t.href !== "/quick-action").map((t) => ({ path: t.href, priority: hot.has(t.href) ? 0.9 : 0.7 }))
-    .filter((t) => (seen.has(t.path) ? false : (seen.add(t.path), true)));
+    .filter((t) => !isNoindex(t.path) && (seen.has(t.path) ? false : (seen.add(t.path), true)));
   const info = ["/about", "/privacy-policy", "/terms", "/contact", "/dmca"].map((path) => ({ path, priority: 0.5 }));
 
   return [

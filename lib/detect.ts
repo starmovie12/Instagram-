@@ -93,8 +93,15 @@ export function normalizeLink(input: string, depth = 0): Normalized {
 
 const IG_RESERVED = new Set([
   "explore", "accounts", "direct", "about", "legal", "developer", "directory", "web", "p", "reel", "reels", "tv", "stories", "s",
-  "challenge", "emails", "session", "oauth", "privacy", "terms", "download", "reels_ads", "ar", "music", "tags", "locations",
+  "challenge", "emails", "session", "oauth", "privacy", "terms", "download", "reels_ads", "ar", "music", "tags", "locations", "share",
 ]);
+
+/** Highlight share links from the app: /s/<base64 of "highlight:<id>"> (the server maps them to /stories/highlights/<id>/). */
+export function highlightIdOf(u: URL): string | null {
+  const raw = u.pathname.split("/").filter(Boolean)[1] ?? ""; // case-sensitive: base64
+  try { return atob(decodeURIComponent(raw)).match(/^highlight:(\d+)$/)?.[1] ?? null; } catch { return null; }
+}
+const isHighlightShare = (u: URL) => highlightIdOf(u) !== null;
 
 /** Normalized URL → platform + kind. */
 export function detectUrl(u: URL): Detected {
@@ -114,6 +121,7 @@ export function detectUrl(u: URL): Detected {
     case "instagram": {
       if (segs[0] === "stories" && segs[1] === "highlights") return { type: "live", platform: "instagram", kind: "highlights" }; // pehle
       if (segs[0] === "stories" && segs[1]) return { type: "live", platform: "instagram", kind: "story" };
+      if (segs[0] === "s" && segs[1] && isHighlightShare(u)) return { type: "live", platform: "instagram", kind: "highlights" };
       const at = (name: string) => (segs[0] === name ? 0 : segs.length >= 2 && segs[1] === name ? 1 : -1);
       const withId = (name: string) => { const i = at(name); return i >= 0 && Boolean(segs[i + 1]); };
       if (at("reel") >= 0 || at("reels") >= 0) return withId("reel") || withId("reels") ? { type: "live", platform: "instagram", kind: "reel" } : { type: "live", platform: "instagram", incomplete: true };

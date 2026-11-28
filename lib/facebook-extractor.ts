@@ -13,6 +13,7 @@
  *  4. Phir bhi na mile → SnapSave, public resolvers, Cobalt (last resort).
  *  Video link par sirf thumbnail mile to usse "photo" bana ke NAHI dete (galat download hota tha).
  */
+import { readTextCapped, safeFacebookFetch } from './security/safeFetch';
 import {
   fetchViaSnapSave,
   fetchViaPublicResolver,
@@ -156,14 +157,9 @@ export function candidateUrls(resolved: string): { url: string; ua: string }[] {
 
 async function fetchPage(url: string, ua: string): Promise<string | null> {
   try {
-    const res = await fetch(url, {
-      headers: headersFor(ua),
-      redirect: 'follow',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
-    });
+    const res = await safeFacebookFetch(url, { headers: headersFor(ua), cache: 'no-store' }, 8000);
     if (!res.ok) return null;
-    return (await res.text()).slice(0, 3_000_000);
+    return await readTextCapped(res, 3_000_000);
   } catch {
     return null;
   }

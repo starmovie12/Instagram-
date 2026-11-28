@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { sessionFromCookies } from "@/lib/ig-session";
+import { platformById } from "@/lib/platforms";
+import { highlightIdOf } from "@/lib/detect";
 import { withGuard, type GuardContext } from "@/lib/security/guard";
+import { readTextCapped, safeFetch } from "@/lib/security/safeFetch";
 import {
   extract,
   extractStories,
@@ -295,16 +299,15 @@ async function extractOtherPlatform(
     }
   }
 
-  // Pinterest, Threads & TikTok via OpenGraph Bot Header
-  const res = await fetch(rawUrl, {
+  // Pinterest, Threads & TikTok via OpenGraph Bot Header. safeFetch: every redirect hop must stay on a
+  // supported platform and resolve to a public IP (an open redirect on a platform can't reach our network).
+  const res = await safeFetch(rawUrl, {
     headers: {
       "User-Agent":
         "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
       Accept: "text/html",
     },
-    redirect: "follow",
-    signal: AbortSignal.timeout(12000),
-  });
+  }, { allow: (u) => platformOfHost(u.hostname) !== null, timeoutMs: 12000 });
 
   if (!res.ok) {
     throw new ExtractError(
@@ -313,7 +316,7 @@ async function extractOtherPlatform(
     );
   }
 
-  const html = await res.text();
+  const html = await readTextCapped(res);
   let video =
     metaContent(html, "og:video") ||
     metaContent(html, "og:video:secure_url") ||
@@ -385,7 +388,8 @@ const HOST_MAP: Array<[RegExp, Platform]> = [
   [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"],
   [/(^|\.)(twitter\.com|x\.com)$/, "twitter"],
   [/(^|\.)tiktok\.com$/, "tiktok"],
-  [/(^|\.)(pinterest\.com|pin\.it)$/, "pinterest"],
+  [/(^|\.)pin\.it$/, "pinterest"],
+  [platformById("pinterest")!.hostPattern!, "pinterest"], // same country domains the client router accepts
   [/(^|\.)(threads\.net|threads\.com)$/, "threads"],
 ];
 
@@ -407,6 +411,10 @@ function normalizeInput(raw: string): { url: string; platform: Platform } | null
     const u = new URL(withScheme);
     if (u.protocol === "http:") u.protocol = "https:";
     const platform = platformOfHost(u.hostname);
+    // the extractor only parses www./bare hosts; m. links come from mobile browsers' share menus
+    if (platform === "instagram" && /^m\.instagram\.com$/i.test(u.hostname)) u.hostname = "www.instagram.com";
+    const highlight = platform === "instagram" && /^\/s\//.test(u.pathname) ? highlightIdOf(u) : null;
+    if (highlight) { u.pathname = `/stories/highlights/${highlight}/`; u.search = ""; } // app share link → permalink
     return platform ? { url: u.toString(), platform } : null;
   } catch {
     return null;
@@ -482,7 +490,8 @@ async function handlePOST(req: NextRequest, ctx: GuardContext) {
     await ctx.signal("VALIDATION_FAIL");
     return errorJson("INVALID_URL", "Paste a valid link first.", 400);
   }
-  const { url, sessionId = null, cobaltInstance: cobaltRaw } = parsed.data;
+  const { url, cobaltInstance: cobaltRaw } = parsed.data;
+  const sessionId = parsed.data.sessionId || sessionFromCookies(req.cookies); // Settings → HttpOnly cookie
   if (!url.trim()) return errorJson("INVALID_URL", "Paste a link first.", 400);
   if (looksLikeSsrf(url.trim())) {
     await ctx.signal("SSRF_ATTEMPT");
@@ -493,7 +502,7 @@ async function handlePOST(req: NextRequest, ctx: GuardContext) {
   const cobaltInstance = cobaltRaw ? await validateCobaltInstance(cobaltRaw) : null;
 
   try {
-    // Session ID sirf POST body se (URL/query me kabhi nahi), kabhi log/store/echo nahi hota.
+    // Session ID: POST body or the HttpOnly Settings cookie (never the URL/query); never logged, stored or echoed.
     const data = await resolve(url, { sessionId, cobaltInstance });
     return NextResponse.json({ data }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {

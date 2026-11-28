@@ -24,7 +24,9 @@ export default function OnboardingTour() {
   const [step, setStep] = useState(-1);
 
   useEffect(() => {
-    if (pathname !== "/" || lsGet(KEY)) return;
+    // Not over the paste box of someone who just arrived from a search result (Google's intrusive-interstitial rule).
+    const fromAnotherSite = document.referrer !== "" && !document.referrer.startsWith(location.origin);
+    if (pathname !== "/" || lsGet(KEY) || fromAnotherSite) return;
     const id = setTimeout(() => {
       const busy = document.activeElement instanceof HTMLInputElement || document.querySelector("dialog[open]");
       if (!busy) setStep(0);

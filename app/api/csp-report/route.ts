@@ -29,4 +29,4 @@ async function handlePOST(req: NextRequest) {
 }
 
 /* Browsers send reports without a page Origin guarantee → origin "any"; small bodies, light budget. */
-export const POST = withGuard("/api/csp-report", { profile: "light", methods: ["POST"], origin: "any", json: false, maxBody: 16384 }, handlePOST);
+export const POST = withGuard("/api/csp-report", { profile: "light", methods: ["POST"], origin: "any", json: false, maxBody: 16384, strikeOnLimit: false }, handlePOST);

@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s · InstaGrab",
   },
   description:
-    "Download Instagram reels, photos, stories and carousels in HD — plus the full caption and every hashtag, one click away. Free, no login, links never stored.",
+    "Download Instagram reels, photos, stories and carousels in HD — plus the full caption and every hashtag, one click away. Free, no login, links aren't kept on our servers.",
   keywords: [
     "instagram downloader", "reels download", "instagram video downloader",
     "instagram story downloader", "instagram highlights downloader",

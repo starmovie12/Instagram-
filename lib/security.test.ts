@@ -7,6 +7,7 @@ import { checkOrigin } from "./security/originCheck";
 import { isHoneypot, HONEYPOT_PATHS } from "./security/honeypots";
 import { isNonBrowser, hash16 } from "./security/ipHash";
 import { checkRate, PROFILES } from "./security/rateLimit";
+import { SafeFetchError, safeFacebookFetch } from "./security/safeFetch";
 import { resetMemoryStore } from "./security/store";
 import { sanitizeUserInput, asUserInput } from "./security/aiGuard";
 import { randomCode } from "./short-code";
@@ -91,6 +92,24 @@ test("rate limit: 11th extract call in a minute is limited (AC-47); non-browser 
   const b = [];
   for (let i = 0; i < 6; i++) b.push((await checkRate("/api/extract", PROFILES.extract, bot, false, t)).limited);
   assert.equal(b.indexOf(true), 5);
+});
+
+test("rate limit: a client that waits exactly Retry-After is let through (sliding window carry)", async () => {
+  resetMemoryStore();
+  const s = { ipHash: "rl3", key: "rl3:ua", nonBrowser: false };
+  const t = Math.floor(NOW / 60_000) * 60_000 + 1000;
+  let last = { limited: false, retryAfter: 0 };
+  for (let i = 0; i < 11; i++) last = await checkRate("/api/extract", PROFILES.extract, s, false, t);
+  assert.equal(last.limited, true);
+  assert.ok(last.retryAfter > 59, "must outlast the fixed window, or the carried hits re-limit the retry");
+  assert.equal((await checkRate("/api/extract", PROFILES.extract, s, false, t + last.retryAfter * 1000)).limited, false);
+});
+
+test("Facebook page fetches refuse the l.facebook.com link redirector and other hosts before any network call", async () => {
+  const refused = (e: unknown) => e instanceof SafeFetchError && e.reason === "SSRF";
+  await assert.rejects(safeFacebookFetch("https://l.facebook.com/l.php?u=http%3A%2F%2F169.254.169.254%2F", {}, 1000), refused);
+  await assert.rejects(safeFacebookFetch("https://evil.example/watch?v=1", {}, 1000), refused);
+  await assert.rejects(safeFacebookFetch("http://www.facebook.com/reel/1", {}, 1000), refused);
 });
 
 test("AI sanitizer strips control tokens, forged tags and injection phrasing", () => {

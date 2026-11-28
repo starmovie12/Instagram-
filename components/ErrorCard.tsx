@@ -57,11 +57,14 @@ export default function ErrorCard({
   const hours = code === "BANNED" ? Math.max(1, Math.round((retryAfter ?? 86_400) / 3_600)) : 0;
 
   return (
-    <div className="ec" role="alert" data-code={code}>
+    <div className="ec" data-code={code}>
       <span className="ec__icon" aria-hidden="true"><m.Icon size={24} strokeWidth={1.75} /></span>
       <div className="ec__body">
-        <p className="ec__title">{t(m.t, { app })}</p>
-        <p className="ec__text">{t(m.b, { app, h: hours })}</p>
+        {/* only the message is the live region: the retry countdown below ticks every second */}
+        <div role="alert">
+          <p className="ec__title">{t(m.t, { app })}</p>
+          <p className="ec__text">{t(m.b, { app, h: hours })}</p>
+        </div>
         {action === "paste" && (
           <button type="button" className="ec__btn" onClick={onPaste}>
             <ClipboardPaste size={18} strokeWidth={2} aria-hidden="true" /> {t("err.pasteAnother")}

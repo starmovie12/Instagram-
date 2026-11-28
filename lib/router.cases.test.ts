@@ -30,6 +30,9 @@ const CASES: [name: string, input: string, expect: Expect, opts?: { grab?: boole
   ["bare username on Grab", "travel.diaries", { type: "app", path: IG, kind: "profile" }, { grab: true }],
   ["bare username on paste is not routed", "travel_diaries", { type: "notlink" }],
   ["m. subdomain", "https://m.instagram.com/reel/C1abcDEF/", { type: "app", path: IG, kind: "reel" }],
+  ["IG highlight share link (/s/<base64>)", "https://www.instagram.com/s/aGlnaGxpZ2h0OjE3OTEyMzQ1Njc4OTAxMjM0?story_media_id=1234567890_42", { type: "app", path: IG, kind: "highlights" }],
+  ["IG bare /share/<code> is never the profile @share", "https://www.instagram.com/share/BAabc123", { type: "incomplete", platform: "instagram" }],
+  ["IG /share/reel/<code> stays a reel", "https://www.instagram.com/share/reel/BAabc123/", { type: "app", path: IG, kind: "reel" }],
   ["instagr.am short host", "https://instagr.am/p/C1abcDEF/", { type: "app", path: IG, kind: "post" }],
   // §7.6.2 other platforms
   ["FB reel", "https://www.facebook.com/reel/1234567890123456", { type: "app", path: "/facebook-downloader", kind: "reel" }],

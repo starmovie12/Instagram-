@@ -11,7 +11,7 @@ import "./home.css";
 export const metadata: Metadata = {
   title: { absolute: "InstaGrab — Instagram Reels, Story, Caption & Hashtag Downloader" },
   description:
-    "Free Instagram downloader for reels, photos, stories and carousels in HD — plus the full caption and every hashtag. No login. Links never stored.",
+    "Free Instagram downloader for reels, photos, stories and carousels in HD — plus the full caption and every hashtag. No login. Links aren't kept on our servers.",
   alternates: { canonical: "/" },
 };
 

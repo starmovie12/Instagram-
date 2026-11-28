@@ -6,7 +6,7 @@ import { isBannedHashtag } from "@/lib/banned-hashtags";
 const LIMIT = 30;
 
 function parse(input: string) {
-  const raw = input.match(/#?[\p{L}\p{N}_]+/gu) ?? [];
+  const raw = input.match(/#?[\p{L}\p{M}\p{N}_]+/gu) ?? [];
   const seen = new Set<string>();
   const unique: string[] = [];
   let duplicates = 0;

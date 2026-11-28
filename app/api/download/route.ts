@@ -73,6 +73,8 @@ async function handleGET(req: NextRequest) {
 
   // Redirects hum khud follow karte hain: har hop par host dobara allow-list se check hota hai (SSRF safe).
   // Header milne tak hi timeout — uske baad body ki streaming ko beech me nahi kaatna.
+  // iOS Safari plays <video> only from servers that answer byte ranges (206), so forward a well-formed Range.
+  const range = /^bytes=\d*-\d*$/.test(req.headers.get("range") ?? "") ? req.headers.get("range")! : null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
   let upstream: Response | null = null;
@@ -86,6 +88,7 @@ async function handleGET(req: NextRequest) {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
           Accept: "*/*",
           ...(referer ? { Referer: referer } : {}),
+          ...(range ? { Range: range } : {}),
         },
         redirect: "manual",
         cache: "no-store",
@@ -131,8 +134,12 @@ async function handleGET(req: NextRequest) {
   let filename = safeFilename(requestedName, `instagrab-${Date.now()}.${ext}`);
   if (!/\.(mp4|m4a|mp3|jpe?g|png|webp|heic)$/i.test(filename)) filename += `.${ext}`;
 
+  const passRange = (name: string) => (upstream.headers.get(name) ? { [name]: upstream.headers.get(name)! } : {});
   return new NextResponse(upstream.body, {
+    status: upstream.status === 206 ? 206 : 200,
     headers: {
+      ...passRange("accept-ranges"),
+      ...passRange("content-range"),
       "Content-Type": contentType,
       "Content-Disposition": `attachment; filename="${filename}"`,
       "Cache-Control": "no-store",
@@ -144,4 +151,4 @@ async function handleGET(req: NextRequest) {
 }
 
 /* PRD §21.1 perimeter: origin · ban · tarpit · rate limit · headers · structured log */
-export const GET = withGuard("/api/download", { profile: "download", methods: ["GET", "HEAD"] }, handleGET);
+export const GET = withGuard("/api/download", { profile: "download", methods: ["GET", "HEAD"], strikeOnLimit: false }, handleGET);

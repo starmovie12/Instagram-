@@ -5,7 +5,7 @@
  * kabhi URL/query me nahi; Session ID sirf Instagram requests ke saath.
  */
 import { normalizeApiResponse, type ExtractedResult } from "./normalize";
-import { getCobaltInstance, getSessionId } from "./storage";
+import { getCobaltInstance } from "./storage";
 import { resolveRoute } from "./router";
 import type { PlatformId } from "./platforms";
 
@@ -91,7 +91,6 @@ export async function grab(opts: { input: string; platform?: PlatformId; mode?: 
   const route = resolveRoute(input, { allowBareUsername: true });
   const platform: PlatformId | undefined = opts.platform ?? (route.type === "app" ? route.platform : undefined);
   if (!platform) return { ok: false, code: "INVALID_URL", message: "" };
-  const sessionId = platform === "instagram" ? getSessionId() : "";
   const cobaltInstance = getCobaltInstance();
 
   try {
@@ -105,7 +104,7 @@ export async function grab(opts: { input: string; platform?: PlatformId; mode?: 
     const isProfile = platform === "instagram" && ((route.type === "app" && route.kind === "profile") || opts.mode === "profile");
     if (isProfile) {
       const username = (route.type === "app" ? route.url : input).replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").split(/[/?#]/)[0];
-      const { res, json } = await postJson("/api/profile", { type: "dp", username, ...(sessionId ? { sessionId } : {}) }, opts.signal);
+      const { res, json } = await postJson("/api/profile", { type: "dp", username }, opts.signal);
       if (!res.ok) { const e = codeFrom(res.status, json, res.headers); return { ok: false, ...e }; }
       const p = json as Record<string, unknown>;
       const data = normalizeApiResponse({ ...p, type: "profile", platform: "instagram", postsCount: p.posts }, "@" + username);
@@ -116,7 +115,6 @@ export async function grab(opts: { input: string; platform?: PlatformId; mode?: 
     // Unified extractor — sab platforms
     const url = route.type === "app" ? (route.url.startsWith("@") ? input : route.url) : input;
     const body: Record<string, unknown> = { url, mode: opts.mode };
-    if (sessionId) body.sessionId = sessionId;
     if (cobaltInstance) body.cobaltInstance = cobaltInstance;
     const first = await postJson("/api/extract", body, opts.signal);
     let payload: unknown = first.res.ok ? first.json : null;
@@ -148,8 +146,7 @@ export async function grab(opts: { input: string; platform?: PlatformId; mode?: 
 
 /** Instagram profile ke extra panels: stories + highlights. */
 export async function profileExtras(username: string, type: "stories" | "highlights" | "highlight-items", extra: { highlightId?: string } = {}, signal?: AbortSignal) {
-  const sessionId = getSessionId();
-  const { res, json } = await postJson("/api/profile", { type, username, ...extra, ...(sessionId ? { sessionId } : {}) }, signal);
+  const { res, json } = await postJson("/api/profile", { type, username, ...extra }, signal);
   if (!res.ok) return { ok: false as const, ...codeFrom(res.status, json, res.headers) };
   return { ok: true as const, json: json as Record<string, unknown> };
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Copy, Check } from "lucide-react";
+import { hashtagsIn } from "@/lib/hashtags";
 
 type Mode = { id: string; label: string; limit: number; hint: string };
 const MODES: Mode[] = [
@@ -22,7 +23,7 @@ export default function CharCounter() {
     const chars = [...text].length; // count code points, not UTF-16 units — emoji-safe
     const words = (text.trim().match(/\S+/g) ?? []).length;
     const lines = text ? text.split("\n").length : 0;
-    const hashtags = (text.match(/#[\p{L}\p{N}_]+/gu) ?? []).length;
+    const hashtags = hashtagsIn(text).length;
     const mentions = (text.match(/@[\w.]+/g) ?? []).length;
     return { chars, words, lines, hashtags, mentions };
   }, [text]);

@@ -24,6 +24,20 @@ test("a pasted reel shows one primary action, caption, hashtags and is saved to 
   expect(errors).toEqual([]);
 });
 
+test("a bare ?url= link shows the result but never saves a file by itself; pasting still does", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ig.prefs.v1", JSON.stringify({ autoSave: true }))); // runs after beforeEach's
+  await mockApi(page, { status: 200, body: REEL });
+  let downloads = 0;
+  page.on("download", () => { downloads++; });
+  await page.goto("/instagram-downloader?url=" + encodeURIComponent("https://www.instagram.com/reel/C1abcDEF/"));
+  await expect(page.locator("#rp-primary")).toHaveText(/Download HD/);
+  await page.waitForTimeout(1500);
+  expect(downloads).toBe(0);
+  const saved = page.waitForEvent("download");
+  await paste(page, "https://www.instagram.com/reel/C9zyxWVU/");
+  await saved;
+});
+
 test("a carousel offers Download All as a ZIP", async ({ page }) => {
   await mockApi(page, { status: 200, body: CAROUSEL });
   await page.goto("/instagram-downloader", { waitUntil: "networkidle" }); // hydrated: the page-level paste listener is attached
