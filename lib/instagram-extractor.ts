@@ -1184,7 +1184,6 @@ export type ProfileFeedResult = ProfileResult & { postsList: FeedPost[]; hasMore
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Escape hatch for the deeply-nested Instagram JSON walked by the engines below (PRD §25.4 freezes
 // extractor internals). Confined to this file; no `any` crosses the module boundary.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 const HASHTAG_RE = /#[\p{L}\p{N}_]+/gu;

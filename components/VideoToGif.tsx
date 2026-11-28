@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Upload, Download, Film, AlertTriangle } from "lucide-react";
+import { Download, Film, AlertTriangle } from "lucide-react";
 
 const MAX_GIF_SECONDS = 8;
 const FPS = 10;

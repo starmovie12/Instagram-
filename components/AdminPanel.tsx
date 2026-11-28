@@ -37,7 +37,8 @@ export default function AdminPanel() {
     setSession(s);
     if (s.authed) loadConfig();
   }
-  useEffect(() => { loadSession(); }, []);
+  // Mount-only: read the admin session once; loadSession is re-run explicitly after login/logout.
+  useEffect(() => { loadSession(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function loadConfig() {
     const res = await fetch("/api/admin/config", { cache: "no-store" });

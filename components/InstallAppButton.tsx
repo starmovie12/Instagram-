@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { Download, X, Share, PlusSquare, MoreVertical } from "lucide-react";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Upload, Download, Shrink } from "lucide-react";
+import { Upload, Shrink } from "lucide-react";
 
 function fmtBytes(n: number): string {
   if (n >= 1048576) return (n / 1048576).toFixed(2) + " MB";

@@ -26,7 +26,7 @@ export default function Page() {
       <h2>How the best creators actually work</h2>
       <p>Nobody invents formats from scratch. Top creators watch what&apos;s travelling, decode the structure — hook style, beat count, CTA placement — and pour their own niche into it. The Remix Studio automates exactly that: transcript → formula → your version.</p>
       <h2>Two steps, one viral formula</h2>
-      <p><strong>Step 1:</strong> paste the viral reel's link; we extract and transcribe its script. <strong>Step 2:</strong> tell us your niche and language; the AI explains why the original worked and rebuilds the entire package for you — script, hooks, caption and hashtags, ready to film.</p>
+      <p><strong>Step 1:</strong> paste the viral reel’s link; we extract and transcribe its script. <strong>Step 2:</strong> tell us your niche and language; the AI explains why the original worked and rebuilds the entire package for you — script, hooks, caption and hashtags, ready to film.</p>
       <h2>Only on InstaGrab</h2>
       <p>Transcript extraction plus formula remixing in one flow doesn&apos;t exist anywhere else — this is the workflow agencies charge for, free.</p>
     </SimpleToolLanding>

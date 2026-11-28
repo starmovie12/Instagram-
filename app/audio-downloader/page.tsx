@@ -21,7 +21,7 @@ export default function Page() {
         { q: "Is it free?", a: "Yes — free, no login, no watermark." },
       ]}
     >
-      <h2>How to download a reel's audio</h2>
+      <h2>How to download a reel’s audio</h2>
       <p>Open the reel in Instagram, tap <strong>Share → Copy link</strong>, paste it in the bar above and press Download. When Instagram exposes a separate audio track, an <strong>Audio</strong> button appears alongside the video qualities — that&apos;s the sound on its own, ready to save.</p>
       <h2>Why a separate audio download</h2>
       <p>Creators constantly need the <strong>trending sound</strong> from a reel to reuse in their own edits, and podcasters or students want the voiceover without a heavy video file. Instead of downloading the full MP4 and stripping the audio in an editor, InstaGrab hands you the audio track directly — no re-encoding, no quality loss.</p>

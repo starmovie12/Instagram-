@@ -120,7 +120,7 @@ export default function SmartLinkBox() {
       case "notlink": fail("router.err.notlink", { chips: true }); evt(trigger, "unknown"); return;
       default: fail("router.err.unsupported", { chips: true, request: true }); evt(trigger, "unknown");
     }
-  }, [router, fail, t]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [router, fail, t]);  
 
   const submit = useCallback((raw: string) => {
     clearTimer();

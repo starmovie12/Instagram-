@@ -42,7 +42,7 @@ async function handlePOST(req: NextRequest) {
 }
 
 /** DELETE → log out (clear the cookie). */
-async function handleDELETE(_req: NextRequest) {
+async function handleDELETE() {
   const res = NextResponse.json({ ok: true });
   res.cookies.set(ADMIN_COOKIE, "", { ...COOKIE_OPTIONS, maxAge: 0 });
   return res;

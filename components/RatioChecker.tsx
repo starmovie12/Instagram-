@@ -22,7 +22,7 @@ export default function RatioChecker() {
     const ratio = f / g;
     const likeRatio = l > 0 ? (l / f) * 100 : null;
     return { ratio, verdict: verdictFor(ratio), likeRatio };
-  }, [followers, following, avgLikes]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [followers, following, avgLikes]);  
 
   const inputStyle: React.CSSProperties = {
     width: "100%", background: "var(--surface)", border: "1px solid var(--line)",

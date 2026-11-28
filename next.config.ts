@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { NOINDEX_PATHS } from "./lib/seo-noindex";
+import pkg from "./package.json";
 
 
 /**
@@ -35,6 +36,8 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Build-time constant for Settings → About (only the version string reaches the client).
+  env: { NEXT_PUBLIC_APP_VERSION: pkg.version },
   poweredByHeader: false,
   images: {
     remotePatterns: [

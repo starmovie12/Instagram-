@@ -37,7 +37,7 @@ export default function EmvCalculator() {
     ] as [string, number][];
     const total = parts.reduce((s, [, x]) => s + x, 0);
     return total > 0 ? { parts: parts.filter(([, x]) => x > 0), total } : null;
-  }, [impressions, likes, comments, shares, saves, inr]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [impressions, likes, comments, shares, saves, inr]);  
 
   const inputStyle: React.CSSProperties = {
     width: "100%", background: "var(--surface)", border: "1px solid var(--line)",

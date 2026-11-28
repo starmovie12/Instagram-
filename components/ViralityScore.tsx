@@ -48,7 +48,7 @@ export default function ViralityScore() {
   const n = (s: string) => parseFloat(s.replace(/[,\s]/g, "")) || 0;
   const result = useMemo(
     () => compute(n(views), n(likes), n(comments), n(shares), n(followers)),
-    [views, likes, comments, shares, followers] // eslint-disable-line react-hooks/exhaustive-deps
+    [views, likes, comments, shares, followers]  
   );
 
   const inputStyle: React.CSSProperties = {

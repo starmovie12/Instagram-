@@ -560,7 +560,7 @@ pink-to-purple light. *Moments:* the result card, and a code-built preview of it
 | Visuals | 513-line HeroBanner (floating 3D logos, phone, sparkle badge) replaced by `HomeHero`: a painted reel frame in the Instagram palette with handle, Download HD, caption and hashtags — server component, zero JS. |
 | Motion | Scroll reveals removed (they also left content at `opacity:0` without JS); bouncy/overshoot and glow-ring keyframes replaced by one ease-out; tile/card hover lifts → colour or surface change; story ring static on focus. |
 
-**Lean pass (Ponytail):** `globals.css` 1,833 → 145 lines (dead GoldenBar/OTT/result-card CSS,
+**Lean pass (Ponytail):** `globals.css` 1,833 → 141 lines (dead GoldenBar/OTT/result-card CSS,
 checked against every class in the source; the three dynamic class patterns kept), `tokens.css`
 348 → 291 (85 unreferenced tokens), `PlatformIcons` 718 → 496 (dead strip/sub-card; the tile no
 longer injects its CSS on every render), `HeroBanner`, `Reveal`, `ToolCard`, `AuroraBackdrop`,
@@ -603,3 +603,15 @@ marked noindex". Pick one: **(a)** index the pages that now have full content �
 `lib/seo-noindex.ts` (recommended for the six app pages); or **(b)** keep them out of Google and drop
 them from the sitemap — in `app/sitemap.ts` add `.filter((t) => !isNoindex(t.path))` to the tools
 list (`isNoindex` is ready in `lib/seo-noindex.ts`, which both the header and the sitemap now share).
+
+### 3.10c QA, CI and cleanup
+
+| Area | What changed |
+|---|---|
+| Lint | `npm run lint` had no config (Next 15 + ESLint 9 needs a flat config). Added `eslint.config.mjs` (`next/core-web-vitals` + `next/typescript`); fixed 9 errors and 19 warnings (unused imports/args, a hook-deps comment, stray directives). Now 0 / 0. |
+| Policy gates | `scripts/check-css.mjs` — keyframes may animate only transform / opacity / visibility / custom properties, no `transition: all` (found and fixed the skeleton shimmer and the save-button pulse). `scripts/check-source.mjs` — `dangerouslySetInnerHTML` only in the theme pre-paint script and `JsonLd` (which now escapes `<`), no "private content" claims, no logging of URLs/IPs/tokens in `app/api` and `lib`. Each gate was checked against a planted violation. |
+| Budgets | `scripts/check-budgets.mjs` reads the build log: Home ≤ 150 kB first-load JS; every other route ≤ its pre-migration size + 20 kB; new routes ≤ 175 kB. |
+| E2E | Playwright (`e2e/`, mobile Pixel 7 + desktop 1280): home hero and routing, all downloader states with a mocked API (result, carousel, error + retry, offline), quality sweep of 8 pages (one h1, real canonical, no horizontal overflow, no console errors, /tools crawl links), security headers and cross-site 403 / 415. 38 tests, 3 repeated runs green. |
+| CI | `.github/workflows/ci.yml`: typecheck → lint → unit tests → gates → build → budgets → route-inventory diff → Playwright (traces uploaded on failure). Lighthouse (`lighthouserc.json`) runs after it as an advisory job. |
+| Stress | `stress/*.k6.js` for local / preview runs only (API perimeter burst, page load). |
+| Docs | README rewritten for the current app (structure, design system, scripts, CI); CHANGELOG entry for this release. |

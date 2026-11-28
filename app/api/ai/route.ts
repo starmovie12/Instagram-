@@ -21,7 +21,7 @@ async function handlePOST(req: NextRequest, ctx: GuardContext) {
   }
 
   let tool = "";
-  let inputs: Record<string, string> = {};
+  const inputs: Record<string, string> = {};
   let language: AiLanguage = "english";
   try {
     const body = await req.json();

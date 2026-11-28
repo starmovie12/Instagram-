@@ -120,7 +120,7 @@ export async function grab(opts: { input: string; platform?: PlatformId; mode?: 
     if (cobaltInstance) body.cobaltInstance = cobaltInstance;
     const first = await postJson("/api/extract", body, opts.signal);
     let payload: unknown = first.res.ok ? first.json : null;
-    let failure = first.res.ok ? null : codeFrom(first.res.status, first.json, first.res.headers);
+    const failure = first.res.ok ? null : codeFrom(first.res.status, first.json, first.res.headers);
 
     // Fallback ladder (purane GoldenBar jaisa)
     if (!payload && failure && failure.code !== "RATE_LIMITED" && failure.code !== "PRIVATE" && failure.code !== "BANNED") {

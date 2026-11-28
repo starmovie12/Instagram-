@@ -22,7 +22,7 @@ export default function BlogPage() {
           Practical, no-fluff guides on reels, hashtags, captions and content strategy.
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 48 }}>
-          {BLOG_POSTS.map((post, i) => (
+          {BLOG_POSTS.map((post) => (
             <div key={post.slug}>
               <Link href={`/blog/${post.slug}`} className="card" style={{
                 display: "block", padding: 24, textDecoration: "none", color: "inherit",

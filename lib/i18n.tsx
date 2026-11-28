@@ -395,7 +395,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
         if (nav && nav !== "en" && CODES.has(nav)) apply(nav as Locale);
       }
     } catch { /* default en */ }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);  
 
   function setLang(l: Locale) {
     apply(l);

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, CornerDownLeft, History } from "lucide-react";
 import { visibleTools } from "@/lib/registry";
@@ -30,11 +30,6 @@ export default function CommandPalette() {
   useEffect(() => {
     if (pathname && TOOLS.some((t) => t.href === pathname)) recordToolVisit(pathname);
   }, [pathname]);
-
-  const openPalette = useCallback(() => {
-    setRecent(getRecentTools());
-    setQuery(""); setActive(0); setOpen(true);
-  }, []);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {

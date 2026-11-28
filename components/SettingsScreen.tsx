@@ -20,7 +20,6 @@ import { emit, EV } from "@/lib/events";
 import { toast } from "@/lib/toast";
 import { SPONSOR_LINK } from "@/lib/ads";
 import { BRAND } from "@/lib/brand";
-import { version } from "@/package.json";
 
 function Toggle({ checked, onChange, title, desc, disabled }: { checked: boolean; onChange: (v: boolean) => void; title: string; desc?: string; disabled?: boolean }) {
   const id = useId();
@@ -218,7 +217,7 @@ export default function SettingsScreen() {
           </ul>
           <p className="stg-help">{BRAND.disclaimer}</p>
           <p className="stg-help stg-foot">
-            <span>{BRAND.copyright} · {t("st.version", { v: version })}</span>
+            <span>{BRAND.copyright} · {t("st.version", { v: process.env.NEXT_PUBLIC_APP_VERSION ?? "" })}</span>
             <Link href="/admin" className="stg-admin" aria-label="Admin" tabIndex={-1}>·</Link>
           </p>
         </section>

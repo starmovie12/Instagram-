@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Upload, Scissors, Download, AlertTriangle } from "lucide-react";
+import { Scissors, Download, AlertTriangle } from "lucide-react";
 
 function fmtT(s: number) {
   return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

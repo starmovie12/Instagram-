@@ -18,7 +18,7 @@ export default function Page() {
       <h2>Cookies &amp; ads</h2>
       <p>We set one localStorage key for your theme preference. Advertising partners may set their own cookies subject to their policies; ads are clearly labeled <em>Sponsored</em>.</p>
       <h2>Your content</h2>
-      <p>We host nothing. Media is streamed from Instagram's CDN directly to your device.</p>
+      <p>We host nothing. Media is streamed from Instagram’s CDN directly to your device.</p>
       <h2>Contact</h2>
       <p>Questions: see the <a href="/contact">contact page</a>.</p>
     </QuietPage>

@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verify:
+    name: Types, lint, tests, gates, build, routes, e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Policy gates (raw colours, motion, innerHTML / content policy / log hygiene)
+        run: |
+          node scripts/check-colors.mjs
+          node scripts/check-css.mjs
+          node scripts/check-source.mjs
+      - name: Build
+        run: npm run build | tee build.log
+      - name: First-load JS budgets
+        run: npm run budgets
+      - name: Route inventory — no page, metadata, JSON-LD or sitemap entry lost
+        run: |
+          node scripts/route-inventory.mjs --log build.log --out routes-after.json
+          node scripts/route-inventory.mjs --diff docs/migration/routes-before.json routes-after.json
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end (mobile + desktop)
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse (performance, a11y, SEO)
+    needs: verify
+    continue-on-error: true # advisory scores; the verify job is the gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx --yes @lhci/cli@0.14.0 autorun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: .lighthouseci
+          retention-days: 7

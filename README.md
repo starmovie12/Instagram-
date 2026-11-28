@@ -1,8 +1,12 @@
-# 👑 InstaGrab
+# InstaGrab
 
-The **premium** Instagram toolkit — every downloader plus **caption + hashtag extraction** (the wedge that makes this more than another downloader).
+Free, no-login downloader for public Instagram reels, posts, stories and audio — plus the
+caption and hashtags of every post, ready to copy. The same box also handles Facebook,
+YouTube, TikTok, Pinterest, X and Threads links, and 90+ creator tools sit around it.
 
-Built with **Next.js 15 (App Router)**, deployable free on **Vercel**. Designed on the **gold editorial** system: warm paper canvas with a full dark mode, a seven-tier gold palette with one molten CTA gradient, and a three-font contract — **Fraunces** (display serif with gilded italics), **Instrument Sans** (body), **JetBrains Mono** (labels & numbers). Silk-smooth motion (golden-thread loading bar, mask reveals, coin-pop chips) with `prefers-reduced-motion` fallbacks.
+Built with **Next.js 15 (App Router) + React 19 + TypeScript (strict)**, deployed on **Vercel**.
+Mobile-first app shell (header, bottom nav, back bar), light and dark themes, installable PWA
+with an offline page, 21 UI languages.
 
 ## Features / Tools
 
@@ -43,7 +47,7 @@ Built with **Next.js 15 (App Router)**, deployable free on **Vercel**. Designed 
 **Creator suite:**
 - ⚔️ Profile battle (VS mode) — two accounts, six rounds, one winner
 - 📦 Creator Pack ZIP — media + audio + thumbnail + caption.txt + hashtags.txt in one click (in ResultCard)
-- 📄 Media kit generator — gold-editorial PNG, canvas-drawn, no watermark
+- 📄 Media kit generator — editorial PNG, canvas-drawn, no watermark
 - 📈 Follower growth tracker (localStorage + SVG chart), 🚀 virality score, 🪙 EMV calculator, ⚖️ ratio checker
 - 🎡 Wheel spinner (crypto-random), 📇 DM link + QR generator (`qrcode`), 🔗 UTM builder
 - 🫥 Invisible character tool, 🔠 case converter (incl. Unicode small caps)
@@ -71,14 +75,14 @@ Built with **Next.js 15 (App Router)**, deployable free on **Vercel**. Designed 
 - 🇮🇳 Hindi SEO pages (J1): `/reels-downloader-hindi`, `/story-downloader-hindi`, `/photo-downloader-hindi`
 - 📝 Blog expanded to 17 articles (brand deals, viral script formula, fake-follower checks, IG SEO, giveaway guide)
 - ⏱️ Error cards now have countdown-retry (H10); 📴 `/offline` page wired into the service worker (I12)
-- 👋 3-step first-visit tour, skippable (I7); 🔊 coin-clink sound toggle in footer, default OFF (I11)
+- 👋 3-step first-visit tour, skippable (I7); 🔊 download sound toggle in Settings, default OFF (I11)
 
 **Retention & UX:**
 - ⌘K command palette — jump to any tool (floating button + Ctrl/Cmd+K, "/" also opens it)
 - 🕘 "Pick up where you left off" + 📜 /history page (download history with thumbnails, on-device)
 - ☀️ Tool of the day spotlight on the homepage (deterministic daily rotation)
 - 🔥 Daily-visit streak badge in the nav (appears from day 2)
-- 📋 Auto clipboard prefill on the golden bar (only when permission already granted — never prompts)
+- 📋 Auto clipboard prefill on the paste box (only when permission already granted — never prompts)
 - 🫳 Drag & drop a link anywhere on the page; recent-searches chips under the bar
 - ✨ Gold particle burst + haptic tick on downloads (respects reduced-motion)
 - 📢 Ad slots wired to the ad network via `AdFrame` (first frame per page hosts the native banner)
@@ -97,43 +101,49 @@ the PRD.
 
 ```
 app/
-  page.tsx                → Homepage (the tool)
-  reels-downloader/       → SEO landing pages (same tool, targeted copy)
-  photo-downloader/
-  story-downloader/
-  caption-extractor/      → 🌟 unique wedge pages
-  hashtag-extractor/
-  blog/                   → 5 articles (future AdSense home)
-  about|privacy-policy|terms|contact|dmca
-  api/extract/route.ts    → serverless extraction endpoint (rate limited)
-  api/download/route.ts   → CDN download proxy (Instagram-CDN-only, not open)
-  api/profile/route.ts    → username-based tools (dp/stories/highlights)
+  page.tsx                  Home: hero + Smart Link Box (routes any link to the right app page)
+  tools/                    Tools hub — every tool as a real link (server-rendered crawl hub)
+  history/ settings/        Tab screens (on-device history, language/theme/download prefs)
+  instagram-downloader/ …   App + SEO landing pages (PlatformPage + PlatformDownloader)
+  blog/[slug]/              Articles (BlogPosting + BreadcrumbList JSON-LD)
+  s/[code]/                 Short-link redirects
+  api/                      extract, download proxy, profile, shorten, health, … (all behind withGuard)
+  tokens.css motion.css     Design tokens (light + dark) and the motion system
+  sitemap.ts robots.ts      Generated from lib/registry.ts with stable lastmod
 components/
-  GoldenBar.tsx           → the one paste bar (URL tools, whole site)
-  ResultCard.tsx          → media + caption + hashtags + mentions ceremony
-  UsernameTool.tsx        → @username bar + results (dp/stories/viewer/highlights)
-  ToolLanding.tsx         → shared landing shell for URL-based tool pages
-  UsernameLanding.tsx     → shared landing shell for username-based tool pages
-  Nav / Footer / FAQ / HowItWorks / ToolCard / AdFrame / …
+  shell/                    AppShell, GlobalHeader, ShellNav (bottom nav), BackBar, Logo
+  HomeHero.tsx              Home hero (h1, lead, paste box, result preview)
+  SmartLinkBox.tsx          Paste / drop / Enter → detects app + kind → opens the right page
+  PlatformDownloader.tsx    One engine for all 7 apps; ResultPanel shows media + caption + tags
+  ToolsScreen.tsx           Search, category pills, recents, tool of the day
 lib/
-  instagram-config.ts     → ⚠️ THE swappable config — patch doc_id/endpoints here
-  instagram-extractor.ts  → all Instagram-specific logic
-  extract-ui.ts           → UI-facing result shapes + mappers from the extractor
-  copy.ts                 → central tool registry (drives grid/footer/sitemap)
-  rate-limit.ts
-app/tokens.css            → design tokens (light + dark)
-app/motion.css            → the motion system
+  registry.ts               Single tool list (drives hub, palette, sitemap, related tools)
+  platforms.ts router.ts    Capability map and link detection rules
+  instagram-config.ts       ⚠️ the swappable config — patch doc_id/endpoints here
+  instagram-extractor.ts    Instagram extraction + fallback engines
+  security/                 Origin/fetch-site checks, rate limits, honeypots, HMAC subjects
+  seo.ts site-url.ts        JSON-LD builders, placeholder-proof canonical origin
+scripts/                    tokens, contrast, policy gates (colours, CSS, source), budgets, route inventory
+e2e/                        Playwright: home, downloader states, quality (h1/canonical/overflow/console), security
+stress/                     k6 scripts for local/preview load checks
 ```
 
 ## Design system
 
-Warm paper canvas (`#FBFAF7`) with a full dark theme (`#0A0906`), toggled via the sun/moon
-button and saved in `localStorage` (`ig-theme`) — a FOUC-proof inline script applies it before
-paint. A seven-tier gold palette (`--gold-100…700`) where the **molten gradient** is reserved
-for the primary CTA, plus `--gold-ink` for accessible gold text. Type contract: **Fraunces**
-(display, gilded italic for the one emphasized word), **Instrument Sans** (body),
-**JetBrains Mono** (labels, numbers, chips). Tokens live in `app/tokens.css`; the motion
-system (golden-thread loading, mask reveals, coin-pop) lives in `app/motion.css`.
+**Direction:** quick, trustworthy, a little warm. White paper surfaces with Instagram's
+pink-to-purple light used sparingly: the primary button, the brand word, and the story ring
+around the paste box, which only spins while a link is being fetched.
+
+- **Tokens** — `app/tokens.css` is the only source of colour, radius, shadow and spacing
+  (light + dark). `npm run tokens` regenerates `lib/design-tokens.generated.ts`;
+  `scripts/check-colors.mjs` fails the build on raw colours outside the token layer.
+- **Contrast** — every text/background pair is checked in both themes (`npm run contrast`).
+- **Type** — system UI stack; weight 600 for headings and buttons, sentence-case labels.
+- **Motion** — `app/motion.css`: one easing curve, 120–480 ms, transform/opacity only
+  (`scripts/check-css.mjs` enforces it), loops only for live states, full
+  `prefers-reduced-motion` fallbacks.
+- **States** — every downloader has idle, detecting, loading (skeleton), result, empty,
+  error (with retry countdown) and offline states; covered by `e2e/downloader.spec.ts`.
 
 ## 🔧 When the extractor breaks (every 2–4 weeks — expected!)
 
@@ -188,16 +198,25 @@ providers work with no code change. Redeploy after setting the vars.
 ## Develop & deploy
 
 ```bash
-npm install
-npm run dev      # local dev
-npm run build    # production build
+npm ci
+npm run dev        # local dev
+npm run check      # typecheck + lint + unit tests + colour/CSS/source policy gates
+npm run build      # production build
+npm run e2e        # Playwright (mobile + desktop) against `next start`
 ```
 
-Deploy: push to GitHub → import repo in [Vercel](https://vercel.com) → done. Set `NEXT_PUBLIC_SITE_URL` env var once you have a domain.
+CI (`.github/workflows/ci.yml`) runs all of the above on every pull request, then checks
+first-load JS budgets, diffs the route inventory against `docs/migration/routes-before.json`
+(no page, metadata, JSON-LD or sitemap entry may disappear) and runs Lighthouse as an
+advisory job.
+
+**Vercel:** push to GitHub → Vercel deploys. Set `NEXT_PUBLIC_SITE_URL` to the real
+`https://` domain (placeholders such as `tumhara-domain.com` are ignored and the production
+Vercel URL is used instead). The full list of optional variables is in `MIGRATION_NOTES.md`.
 
 ## Monetization notes (from PRD)
 
-- Day 1: Adsterra / Monetag (they approve downloader sites). Drop their script tag inside `<AdFrame>…</AdFrame>` (`components/AdFrame.tsx`) — every ad sits in a labeled, fixed-height frame so CLS stays 0. Slots: below the result card (280px) and on the homepage (110px).
+- Day 1: Adsterra / Monetag (they approve downloader sites). Drop their script tag inside `<AdFrame>…</AdFrame>` (`components/AdFrame.tsx`) — every ad sits in a labelled, fixed-height frame so CLS stays 0. Ads only appear under a finished result.
 - Later: AdSense **only on `/blog`** — never on tool pages.
 - Keep popunders off initially; protect repeat traffic.
 

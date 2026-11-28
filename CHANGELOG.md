@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-11 — App-shell redesign, Instagram palette, SEO and QA (`redesign/app-shell`)
+
+**Design (unslop pass).** White paper surfaces with Instagram's pink-to-purple light used in
+three places only: the primary button, the brand word and the story ring around the paste box
+(spins only while fetching). Gold/neon/aurora layers, gradient text, glow shadows and the
+looping hero banner are gone. Home now has a real hero (h1, one-line lead, paste box, and a
+code-built result preview on desktop). Type: weight 600 headings, sentence-case labels.
+Motion: one easing curve, transform/opacity only, loops only for live states,
+reduced-motion fallbacks. `globals.css` 1,833 → 141 lines; 85 unused tokens removed.
+
+**Downloads.** Fallback engines for Instagram and Facebook (the live failures were the old
+`main` lacking them). Downloader states: idle steps, detecting, skeleton loading, result,
+empty, error with retry countdown, offline.
+
+**SEO.** Canonical origin can no longer be a placeholder domain (`lib/site-url.ts`); og:url
+per page; JSON-LD WebApplication, WebSite, Organization, FAQPage, HowTo, BreadcrumbList and
+BlogPosting; stable sitemap `lastmod`; `/tools` hub server-rendered with every tool link;
+one h1 per page.
+
+**Security & PWA.** API perimeter (origin/fetch-site checks, rate limits, honeypots, HMAC
+subjects, tarpit) on every route; CSP (report-only) and security headers; service worker v4
+(network-first navigations, path-only cache keys, offline page).
+
+**QA & CI.** ESLint 9 flat config (0 errors, 0 warnings); policy gates for raw colours,
+CSS motion, `innerHTML`/content claims/log hygiene; first-load JS budgets; route-inventory
+diff (zero routes, metadata, JSON-LD or sitemap entries lost); Playwright e2e on mobile and
+desktop (home, downloader states, quality, security headers); GitHub Actions CI with an
+advisory Lighthouse job; k6 stress scripts. Unused components and libs removed.
+
 ## UI/UX Redesign (PRD_Website_UI_UX_Redesign) — app-shell release
 
 **Shell:** one `AppShell` — tab screens (Home, Tools, History, Settings) get Global Header (logo + language + theme) and Bottom Nav; every other page is a detail screen with a Back Bar. `/admin`, `/offline`, `/s/*` are shell-free. Old `Nav`/`Footer` removed; detail pages end with a short `LegalFoot`.

@@ -310,12 +310,10 @@ dialog.sheet[data-state="closing"] { animation: sheet-out var(--motion-base) var
 .boundary__code code { font-variant-numeric: tabular-nums; }
 .boundary__retry:focus-visible, .boundary__home:focus-visible { outline: 2px solid var(--border-strong); outline-offset: 2px; }
 
-.skel {
-  background: linear-gradient(90deg, var(--overlay-shimmer-base) 0%, var(--overlay-shimmer-peak) 50%, var(--overlay-shimmer-base) 100%);
-  background-size: 200% 100%; animation: skel-shimmer 1500ms ease-in-out infinite; border-radius: var(--radius-sm);
-}
-@keyframes skel-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) { .skel { animation: none; background: var(--overlay-shimmer-base); } }
+/* Loading placeholder: a calm opacity breath (compositor-only) while the route loads */
+.skel { background: var(--overlay-shimmer-base); border-radius: var(--radius-sm); animation: skel-breathe 1400ms var(--ease-standard) infinite alternate; }
+@keyframes skel-breathe { from { opacity: 1; } to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 .route-skel { max-width: 960px; margin: 0 auto; padding: var(--sp-6) var(--sp-4); display: grid; gap: var(--sp-3); }
 .route-skel__hero { height: 160px; border-radius: var(--radius-card); }
 .route-skel__line { height: 16px; width: 70%; }

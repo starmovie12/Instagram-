@@ -97,7 +97,6 @@ async function main() {
   const prerender = readJson(`${NEXT_DIR}/prerender-manifest.json`);
   const table = parseBuildLog(LOG);
 
-  const patterns = [...new Set(Object.values(routeManifest))].sort();
   const routes = Object.entries(routeManifest)
     .map(([file, pattern]) => ({
       pattern,

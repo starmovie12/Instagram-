@@ -11,8 +11,6 @@ import {
   BookMarked,
   LayoutGrid,
   ImageDown,
-  Download,
-  ShieldCheck,
 } from "lucide-react";
 export type Badge = "Signature" | "New" | "Hot" | "World-first";
 export type Tool = {
