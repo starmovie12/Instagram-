@@ -535,3 +535,45 @@ requests from this sandbox (a datacenter IP, like Vercel), A/B against a build o
 | 3.9.a | Navigations network-first, not stale-while-revalidate | Stale HTML after a deploy references chunk hashes the new deployment may not serve (no skew protection on Hobby) — hydration would break. |
 | 3.9.b | Cache renamed `instagrab-v4` (PRD names v3) | v3 is what the old worker used; a new name purges entries it stored with full query strings. |
 | 3.9.c | Offline fallback is a redirect, not `/offline` HTML under the requested URL | Serving another page's HTML left the App Router showing a skeleton forever. |
+
+### 3.10a Design pass (unslop) + lean pass (Ponytail)
+
+Ran the installed **unslop** skill's process (audit against its slop signs → direction → the nine
+passes → checklist) on screenshots of Home, Tools, an app page, the landing templates, AI tools,
+blog, History and Settings at 390 / 1280 px, light and dark. Heavy slop, so the full process.
+
+**Direction** — *Product:* a free, no-login tool that saves public Instagram (and six other apps')
+reels, posts and stories with their caption and hashtags. *Character:* quick, trustworthy, a little
+warm. *World:* the phone's share sheet and camera roll — white, paper-like surfaces with Instagram's
+pink-to-purple light. *Moments:* the result card, and a code-built preview of it in the Home hero.
+*Signature:* the Instagram story ring around the paste box, spinning only while a link is fetched.
+
+| Pass | What changed |
+|---|---|
+| Spacing | Landing heroes, app header, idle pane and hero on the 4 px scale; app-page header out of its card; token conflicts removed (`globals.css` redefined `--radius-*` and `--gutter`). |
+| Color | Aurora colour blobs removed (component, motion gate, pre-paint flag, Settings toggle); radial violet washes behind 64+ landing heroes removed; coloured CTA glow → neutral shadow; secondary buttons lose the accent border; section labels, icon boxes and numbered badges neutral; one accent kept for selection / primary action. The Instagram gradient stays on the single primary CTA (brand reference the owner asked for). |
+| Icons | 79 dead emoji `icon` fields removed from the registry; emoji removed from headlines, labels, status badges, placeholders and language toggles (`Hinglish 🇮🇳`); tool tiles are neutral boxes with the icon in the secondary text colour. Emoji stay only inside text people copy to share. |
+| Copy | Home headline says what the product does ("Instagram downloader for reels, stories and posts") with a plain lead; `Grab Media` → `Download`; exclamation marks out of interface strings; "Popular"/"Hot" marketing badges dropped (informative "New", "AI", "Hindi" stay as quiet text). |
+| Type | Weights 700–900 → 600 everywhere (CSS and inline); uppercase tracked labels → sentence case (`.label`, Settings, how-to table, ad label); accent-coloured headline words (`.gilded`) now inherit; no gradient text anywhere (logo, install card fixed). |
+| Layout | Home: asymmetric split on desktop — copy + box left, result preview right; one primary action, "How to download" as a quiet link. |
+| Details | Logo mark one solid brand colour, wordmark plain; capability chips → one quiet meta line; idle result pane → numbered steps; nested radii on cards/buttons; legacy `.btn` / `.chip` no longer full pills. |
+| Visuals | 513-line HeroBanner (floating 3D logos, phone, sparkle badge) replaced by `HomeHero`: a painted reel frame in the Instagram palette with handle, Download HD, caption and hashtags — server component, zero JS. |
+| Motion | Scroll reveals removed (they also left content at `opacity:0` without JS); bouncy/overshoot and glow-ring keyframes replaced by one ease-out; tile/card hover lifts → colour or surface change; story ring static on focus. |
+
+**Lean pass (Ponytail):** `globals.css` 1,833 → 145 lines (dead GoldenBar/OTT/result-card CSS,
+checked against every class in the source; the three dynamic class patterns kept), `tokens.css`
+348 → 291 (85 unreferenced tokens), `PlatformIcons` 718 → 496 (dead strip/sub-card; the tile no
+longer injects its CSS on every render), `HeroBanner`, `Reveal`, `ToolCard`, `AuroraBackdrop`,
+`lib/motion.ts` and dead helpers (`detectInput`, `setAdvanced`, four retention functions) deleted.
+Found and fixed on the way: `.spin-loop` (Batch Downloader, Grid Splitter loaders) was never
+defined, so those spinners never turned.
+
+**Also fixed:** the Report-Only CSP's `upgrade-insecure-requests` logged a console error on every
+page (browsers ignore it in report-only) — removed; Vercel Analytics renders only on Vercel builds
+(elsewhere its script 404s); `lib/api` no longer calls `/api/og-extract` for Instagram (that route
+always answered 400 for Instagram hosts).
+
+**External note (not a code issue):** during verification SnapSave's own backend answered
+"Unable to connect to Instagram server" for a public photo post that worked earlier; the app
+correctly shows "Instagram didn't answer · Try again". For steadier Instagram results set either
+`COBALT_INSTANCE` (a self-hosted Cobalt) or your own `INSTAGRAM_SESSION_ID` in Vercel.

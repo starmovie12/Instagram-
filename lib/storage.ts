@@ -165,7 +165,6 @@ export function applyDocumentPrefs(p: Prefs = getPrefs()) {
   if (typeof document === "undefined") return;
   const d = document.documentElement;
   d.dataset.surface = p.solidSurfaces ? "solid" : "glass";
-  d.dataset.ambient = p.ambientGlow ? "on" : "off";
 }
 
 /* ── Sound (existing key) ── */
@@ -188,11 +187,6 @@ export function setCobaltInstance(url: string) {
   if (v) lsSet(K.cobalt, v); else lsRemove(K.cobalt);
   broadcast(K.cobalt);
   emit(EV.settingsUpdated);
-}
-/** @deprecated kept for older call sites — prefer setSessionId + setCobaltInstance */
-export function setAdvanced(sessionId: string, cobalt: string) {
-  setSessionId(sessionId, getPrefs().rememberSession);
-  setCobaltInstance(cobalt);
 }
 
 /* ── History v2 (PRD §15.2) ── */

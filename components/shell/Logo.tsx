@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 
-/** InstaGrab logo — dark tile, gradient border, viewfinder + download arrow (Nav.tsx se). */
+/** InstaGrab mark — one solid brand colour, viewfinder + download arrow (unslop: no gradient tile). */
 export function LogoMark() {
   return (
     <svg
@@ -11,13 +11,7 @@ export function LogoMark() {
         borderRadius: 9, flexShrink: 0,
       }}
     >
-      <defs>
-        <linearGradient id="ig_logo_fill" x1="0" y1="44" x2="44" y2="0" gradientUnits="userSpaceOnUse">
-          <stop style={{ stopColor: "var(--cta-start)" }} />
-          <stop offset="1" style={{ stopColor: "var(--cta-end)" }} />
-        </linearGradient>
-      </defs>
-      <rect x="0" y="0" width="44" height="44" rx="12" fill="url(#ig_logo_fill)" />
+      <rect x="0" y="0" width="44" height="44" rx="12" style={{ fill: "var(--color-primary)" }} />
       <path d="M12 17V14.5C12 13.12 13.12 12 14.5 12H17M27 12H29.5C30.88 12 32 13.12 32 14.5V17M32 27V29.5C32 30.88 30.88 32 29.5 32H27M17 32H14.5C13.12 32 12 30.88 12 29.5V27" style={{ stroke: "var(--white)" }} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M22 16.5V26M22 26L18 22M22 26L26 22" style={{ stroke: "var(--white)" }} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

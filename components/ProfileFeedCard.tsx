@@ -53,7 +53,7 @@ export default function ProfileFeedCard({ data, showBulk = false }: { data: Prof
     <div className="card intro-rise" style={{ padding: 24, maxWidth: 920, margin: "0 auto", width: "100%", textAlign: "left" }}>
       {/* Profile header */}
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20, flexWrap: "wrap" }}>
-        <span style={{ width: 52, height: 52, borderRadius: "50%", overflow: "hidden", border: "1px solid var(--gold-300)", flexShrink: 0, background: "var(--surface-2)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>
+        <span style={{ width: 52, height: 52, borderRadius: "50%", overflow: "hidden", border: "1px solid var(--gold-300)", flexShrink: 0, background: "var(--surface-2)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 600 }}>
           {data.profilePicHd
             /* eslint-disable-next-line @next/next/no-img-element */
             ? <img src={dl(data.profilePicHd, "avatar")} alt={`@${data.username} profile`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />

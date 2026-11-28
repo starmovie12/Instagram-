@@ -139,7 +139,6 @@ export default function SettingsScreen() {
           </Row>
           <Toggle title={t("st.dark")} checked={dark} onChange={toggleTheme} />
           <Toggle title={t("st.solid")} desc={t("st.solidD")} checked={prefs.solidSurfaces} onChange={(v) => upd({ solidSurfaces: v })} />
-          <Toggle title={t("st.ambient")} desc={t("st.ambientD")} checked={prefs.ambientGlow} onChange={(v) => upd({ ambientGlow: v })} />
         </section>
 
         <section className="stg-card" aria-labelledby="st-downloads">

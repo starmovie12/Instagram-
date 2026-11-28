@@ -79,7 +79,8 @@ const NOINDEX_PATHS = [
 
 /**
  * Security headers on every response (PRD §21.6). CSP ships Report-Only (D20) so third-party
- * ad scripts keep working while violations are collected at /api/csp-report.
+ * ad scripts keep working while violations are collected at /api/csp-report. (`upgrade-insecure-requests`
+ * is left out: browsers ignore it in a report-only policy and log a console error on every page.)
  * No page uses camera / microphone / geolocation (checked), so all three are disabled.
  */
 const CSP_REPORT_ONLY = [
@@ -94,7 +95,6 @@ const CSP_REPORT_ONLY = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
   "report-uri /api/csp-report",
   "report-to csp-endpoint",
 ].join("; ");

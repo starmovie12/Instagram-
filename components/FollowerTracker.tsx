@@ -172,11 +172,11 @@ export default function FollowerTracker() {
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 12, margin: "12px 0 20px" }}>
             <div className="well" style={{ padding: 14, textAlign: "center" }}>
-              <div className="mono" style={{ fontSize: 22, fontWeight: 700 }}>{fmt(last.followers)}</div>
+              <div className="mono" style={{ fontSize: 22, fontWeight: 600 }}>{fmt(last.followers)}</div>
               <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>Now</div>
             </div>
             <div className="well" style={{ padding: 14, textAlign: "center" }}>
-              <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: delta >= 0 ? "var(--ok)" : "var(--err)", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <div className="mono" style={{ fontSize: 22, fontWeight: 600, color: delta >= 0 ? "var(--ok)" : "var(--err)", display: "inline-flex", alignItems: "center", gap: 6 }}>
                 {delta >= 0 ? <TrendingUp size={18} strokeWidth={1.75} /> : <TrendingDown size={18} strokeWidth={1.75} />}
                 {delta >= 0 ? "+" : ""}{fmt(Math.abs(delta))}
               </div>
@@ -184,8 +184,8 @@ export default function FollowerTracker() {
             </div>
             {nextMilestone && (
               <div className="well" style={{ padding: 14, textAlign: "center" }}>
-                <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: "var(--gold-ink)" }}>{fmt(nextMilestone - last.followers)}</div>
-                <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>To {fmt(nextMilestone)} 🏆</div>
+                <div className="mono" style={{ fontSize: 22, fontWeight: 600, color: "var(--gold-ink)" }}>{fmt(nextMilestone - last.followers)}</div>
+                <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>To {fmt(nextMilestone)}</div>
               </div>
             )}
           </div>
@@ -194,7 +194,7 @@ export default function FollowerTracker() {
             <Chart points={points} />
           ) : (
             <p className="mono" style={{ fontSize: 12, color: "var(--ink-3)", textAlign: "center", padding: "24px 0" }}>
-              Come back tomorrow and log again — the growth chart appears from day 2. 📈
+              Come back tomorrow and log again — the growth chart appears from day 2.
             </p>
           )}
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
@@ -206,7 +206,7 @@ export default function FollowerTracker() {
 
       <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", lineHeight: 1.6 }}>
         History lives only in this browser (localStorage) — nothing is uploaded. One data point per day per account;
-        visit daily to build your chart. Track competitors too. 😉
+        visit daily to build your chart. Track competitors too.
       </p>
     </div>
   );

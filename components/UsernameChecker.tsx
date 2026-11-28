@@ -96,7 +96,7 @@ export default function UsernameChecker() {
             <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
               <span className="medallion" style={{ color: "var(--ok)", flexShrink: 0 }}><CheckCircle2 size={24} strokeWidth={1.5} /></span>
               <div>
-                <b style={{ fontSize: 17 }}>@{verdict.name} looks available! 🎉</b>
+                <b style={{ fontSize: 17 }}>@{verdict.name} looks available</b>
                 <p style={{ color: "var(--ink-2)", fontSize: "var(--t-small)", marginTop: 6 }}>
                   No public profile answers to this handle right now. Grab it in the Instagram app before someone else does —
                   handles from deactivated accounts can stay reserved for a while, so the app has the final word.

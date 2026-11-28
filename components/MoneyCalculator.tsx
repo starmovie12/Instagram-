@@ -97,7 +97,7 @@ export default function MoneyCalculator() {
         <div className="card intro-rise" style={{ padding: 24 }}>
           <div style={{ textAlign: "center", paddingBottom: 20 }}>
             <div className="label" style={{ marginBottom: 6 }}>Estimated earnings per sponsored post</div>
-            <div className="mono" style={{ fontSize: 40, fontWeight: 700, color: "var(--gold-ink)" }}>
+            <div className="mono" style={{ fontSize: 40, fontWeight: 600, color: "var(--gold-ink)" }}>
               {money(result.postLow, inr)} – {money(result.postHigh, inr)}
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function MoneyCalculator() {
               ["Quote brands this", result.quote],
             ] as [string, number][]).map(([k, v]) => (
               <div key={k} className="well" style={{ padding: 14, textAlign: "center" }}>
-                <div className="mono" style={{ fontSize: 20, fontWeight: 700 }}>{money(v, inr)}</div>
+                <div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{money(v, inr)}</div>
                 <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>{k}</div>
               </div>
             ))}

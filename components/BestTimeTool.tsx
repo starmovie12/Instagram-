@@ -96,12 +96,12 @@ export default function BestTimeTool() {
       <div className="card intro-rise" style={{ padding: 24 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
           <Sparkles size={16} strokeWidth={1.5} style={{ color: "var(--gold-ink)" }} />
-          <span className="label" style={{ color: "var(--gold-ink)" }}>Golden windows this week</span>
+          <span className="label">Golden windows this week</span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 22 }}>
           {plan.golden.map((g, i) => (
             <div key={i} className="well" style={{ padding: 14, textAlign: "center", borderColor: i === 0 ? "var(--gold-300)" : undefined }}>
-              <div className="mono" style={{ fontSize: 20, fontWeight: 700 }}>{g.day} · {fmtHour(g.h)}</div>
+              <div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{g.day} · {fmtHour(g.h)}</div>
               <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>{i === 0 ? "Best slot of the week" : `#${i + 1} window`}</div>
             </div>
           ))}
@@ -113,7 +113,7 @@ export default function BestTimeTool() {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {plan.days.map((d) => (
             <div key={d.day} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-              <span className="mono" style={{ width: 42, fontSize: 13, fontWeight: 700, color: "var(--ink-2)" }}>{d.day}</span>
+              <span className="mono" style={{ width: 42, fontSize: 13, fontWeight: 600, color: "var(--ink-2)" }}>{d.day}</span>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {d.top.map((t) => <span key={t.h} className="chip">{fmtHour(t.h)}</span>)}
               </div>

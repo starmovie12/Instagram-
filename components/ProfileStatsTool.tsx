@@ -165,7 +165,7 @@ export default function ProfileStatsTool({ mode: toolMode }: { mode: Mode }) {
 
             {/* Headline engagement number */}
             <div style={{ textAlign: "center", padding: "12px 0 20px" }}>
-              <div className="mono" style={{ fontSize: 48, fontWeight: 700, color: verdict?.tone === "ok" ? "var(--ok)" : "var(--warn)" }}>
+              <div className="mono" style={{ fontSize: 48, fontWeight: 600, color: verdict?.tone === "ok" ? "var(--ok)" : "var(--warn)" }}>
                 {m.erPct.toFixed(2)}%
               </div>
               <div className="label" style={{ marginTop: 4 }}>Engagement rate · {verdict?.label}</div>
@@ -181,7 +181,7 @@ export default function ProfileStatsTool({ mode: toolMode }: { mode: Mode }) {
                 ...(toolMode === "engagement" && m.followers > 0 ? [["Likes / followers", `${((m.avgLikes / m.followers) * 100).toFixed(2)}%`] as [string, string]] : []),
               ].map(([k, v]) => (
                 <div key={k} className="well" style={{ padding: 14, textAlign: "center" }}>
-                  <div className="mono" style={{ fontSize: 20, fontWeight: 700 }}>{v}</div>
+                  <div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div>
                   <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>{k}</div>
                 </div>
               ))}

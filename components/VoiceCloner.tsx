@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { AtSign, Wand2, Copy, Check, AlertTriangle } from "lucide-react";
 
-const LANGS: [string, string][] = [["english", "Their language"], ["hinglish", "Hinglish 🇮🇳"], ["hindi", "हिन्दी"]];
+const LANGS: [string, string][] = [["english", "Their language"], ["hinglish", "Hinglish"], ["hindi", "हिन्दी"]];
 
 export default function VoiceCloner() {
   const [username, setUsername] = useState("");
@@ -82,7 +82,7 @@ export default function VoiceCloner() {
       {result && (
         <div className="card intro-rise" style={{ padding: 20 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <span className="label" style={{ color: "var(--gold-ink)" }}>In @{result.username}&apos;s voice · learned from {result.samples} captions</span>
+            <span className="label">In @{result.username}&apos;s voice · learned from {result.samples} captions</span>
             <button className={`btn btn-secondary gold ${copied ? "tick" : ""}`} onClick={copy} style={{ fontSize: 13 }}>
               {copied ? <Check size={14} strokeWidth={2} className="coin-in" /> : <Copy size={14} strokeWidth={1.5} />}
               {copied ? "Copied" : "Copy all"}

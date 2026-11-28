@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import ToolIcon from "@/components/ToolIcon";
 import { visibleTools, type ToolItem } from "@/lib/registry";
 import { useI18n } from "@/lib/i18n";
@@ -22,7 +22,7 @@ export default function ToolOfTheDay() {
     <Link href={tool.href} className="tod">
       <ToolIcon category={tool.category} size={48} />
       <span className="tod__body">
-        <span className="tod__label"><Sparkles size={14} strokeWidth={2} aria-hidden="true" /> {t("tools.tod")}</span>
+        <span className="tod__label">{t("tools.tod")}</span>
         <b className="tod__name">{tool.name}</b>
         <span className="tod__desc">{tool.description}</span>
       </span>

@@ -27,7 +27,7 @@ export default function HomeToolsGrid() {
           <li key={p.id} className="home-rise" style={{ ["--rise-delay" as string]: `${180 + n * 40}ms` }}>
             <Link href={p.route} className="htg__tile" onClick={() => haptic("Light")}>
               <span className={`htg__icon${p.id === "instagram" ? " htg__icon--ring" : ""}`} {...(p.id === "instagram" ? { "data-spectrum": "" } : {})}>
-                <PlatformTile name={p.iconKey} size={56} showLabel={false} withStyles />
+                <PlatformTile name={p.iconKey} size={56} showLabel={false} />
               </span>
               <span className="htg__name">{p.name}</span>
               <span className="htg__sub">{t(`platform.tag.${p.id}` as I18nKey)}</span>

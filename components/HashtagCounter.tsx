@@ -64,7 +64,7 @@ export default function HashtagCounter() {
               ["Clean & ready", Math.min(r.clean.length, LIMIT), "var(--ok)"],
             ] as [string, number, string | undefined][]).map(([k, v, color]) => (
               <div key={k} className="well" style={{ padding: 14, textAlign: "center" }}>
-                <div className="mono" style={{ fontSize: 20, fontWeight: 700, color }}>{v}</div>
+                <div className="mono" style={{ fontSize: 20, fontWeight: 600, color }}>{v}</div>
                 <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>{k}</div>
               </div>
             ))}

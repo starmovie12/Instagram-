@@ -88,7 +88,7 @@ export default function CrystalBall() {
 
       {report && (
         <div className="card intro-rise" style={{ padding: 20, borderColor: "var(--gold-300)" }}>
-          <span className="label" style={{ color: "var(--gold-ink)", display: "block", marginBottom: 12 }}>🔮 Pre-post report</span>
+          <span className="label" style={{ display: "block", marginBottom: 12 }}>Pre-post report</span>
           <div className="well" style={{ padding: 18, whiteSpace: "pre-wrap", fontSize: "var(--t-small)", color: "var(--ink-2)", lineHeight: 1.7 }}>{report}</div>
         </div>
       )}

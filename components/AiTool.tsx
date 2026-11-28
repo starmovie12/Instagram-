@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Sparkles, Copy, Check, RefreshCw, AlertTriangle } from "lucide-react";
 import type { AiToolDef } from "@/lib/ai-tools";
 
-const LANGS: [string, string][] = [["english", "English"], ["hinglish", "Hinglish 🇮🇳"], ["hindi", "हिन्दी"]];
+const LANGS: [string, string][] = [["english", "English"], ["hinglish", "Hinglish"], ["hindi", "हिन्दी"]];
 
 export default function AiTool({ def }: { def: AiToolDef }) {
   const [inputs, setInputs] = useState<Record<string, string>>(() => {
@@ -101,7 +101,7 @@ export default function AiTool({ def }: { def: AiToolDef }) {
       {result && (
         <div className="card intro-rise" style={{ padding: 20 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8, flexWrap: "wrap" }}>
-            <span className="label" style={{ color: "var(--gold-ink)" }}>Your result</span>
+            <span className="label">Your result</span>
             <span style={{ display: "flex", gap: 8 }}>
               <button className="btn btn-secondary" onClick={go} disabled={loading} style={{ fontSize: 13 }}>
                 <RefreshCw size={14} strokeWidth={1.5} /> Regenerate

@@ -95,7 +95,7 @@ export default function ImageCompressor() {
                 ["Saved", `${saved}%`, saved > 0 ? "var(--ok)" : undefined],
               ] as [string, string, string | undefined][]).map(([k, v, color]) => (
                 <div key={k} className="well" style={{ padding: 14, textAlign: "center" }}>
-                  <div className="mono" style={{ fontSize: 18, fontWeight: 700, color }}>{v}</div>
+                  <div className="mono" style={{ fontSize: 18, fontWeight: 600, color }}>{v}</div>
                   <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>{k}</div>
                 </div>
               ))}

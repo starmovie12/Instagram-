@@ -1,7 +1,6 @@
 import LegalFoot from "@/components/LegalFoot";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Reveal from "@/components/Reveal";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 
 export const metadata: Metadata = {
@@ -24,7 +23,7 @@ export default function BlogPage() {
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 48 }}>
           {BLOG_POSTS.map((post, i) => (
-            <Reveal key={post.slug} index={i}>
+            <div key={post.slug}>
               <Link href={`/blog/${post.slug}`} className="card" style={{
                 display: "block", padding: 24, textDecoration: "none", color: "inherit",
               }}>
@@ -37,7 +36,7 @@ export default function BlogPage() {
                   Read the guide →
                 </span>
               </Link>
-            </Reveal>
+            </div>
           ))}
         </div>
       </main>

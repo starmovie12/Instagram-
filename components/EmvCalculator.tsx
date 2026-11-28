@@ -72,7 +72,7 @@ export default function EmvCalculator() {
       {result && (
         <div className="card intro-rise" style={{ padding: 24 }}>
           <div style={{ textAlign: "center", paddingBottom: 18 }}>
-            <div className="mono" style={{ fontSize: 44, fontWeight: 700, color: "var(--gold-ink)", display: "inline-flex", alignItems: "center", gap: 10 }}>
+            <div className="mono" style={{ fontSize: 44, fontWeight: 600, color: "var(--gold-ink)", display: "inline-flex", alignItems: "center", gap: 10 }}>
               <Coins size={34} strokeWidth={1.5} /> {money(result.total, inr)}
             </div>
             <div className="label" style={{ marginTop: 4 }}>Earned media value of this post</div>

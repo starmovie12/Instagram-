@@ -2,7 +2,6 @@ import LegalFoot from "@/components/LegalFoot";
 import UsernameTool from "./UsernameTool";
 import TrustLine from "./TrustLine";
 import FAQ from "./FAQ";
-import Reveal from "./Reveal";
 import JsonLd from "./JsonLd";
 import { DEFAULT_FAQ, faqJsonLd, type QA } from "@/lib/seo";
 
@@ -28,22 +27,17 @@ export default function UsernameLanding({
     <>
       <JsonLd data={faqJsonLd(faq ?? DEFAULT_FAQ)} />
       <main>
-        <section style={{ position: "relative", padding: "20px 0 56px", textAlign: "center", overflow: "hidden" }}>
-          <div aria-hidden="true" style={{
-            position: "absolute", top: "-25%", left: "50%", transform: "translateX(-50%)",
-            width: 800, height: 500, pointerEvents: "none",
-            background: "radial-gradient(ellipse at center, rgb(var(--c-violet-2-rgb) / .14), transparent 65%)",
-          }} />
-          <div className="container" style={{ position: "relative" }}>
-            <p className="label intro-rise" style={{ color: "var(--gold-ink)" }}>{eyebrow}</p>
-            <h1 className="intro-rise" style={{ margin: "20px auto 0", maxWidth: "18ch", fontSize: "var(--t-h2)", ["--dl" as string]: "100ms" }}>
+        <section className="lh">
+          <div className="container">
+            <p className="lh__eyebrow intro-rise">{eyebrow}</p>
+            <h1 className="lh__title intro-rise" style={{ ["--dl" as string]: "60ms" }}>
               {h1}
             </h1>
-            <p className="lead intro-rise" style={{ margin: "20px auto 0", ["--dl" as string]: "200ms" }}>{lead}</p>
-            <div className="intro-rise" style={{ marginTop: 36, ["--dl" as string]: "300ms" }}>
+            <p className="lh__lead intro-rise" style={{ ["--dl" as string]: "120ms" }}>{lead}</p>
+            <div className="lh__tool intro-rise" style={{ ["--dl" as string]: "180ms" }}>
               <UsernameTool mode={mode} placeholder={placeholder} />
             </div>
-            <div className="intro-rise" style={{ marginTop: 18, ["--dl" as string]: "400ms" }}>
+            <div className="lh__trust intro-rise" style={{ ["--dl" as string]: "240ms" }}>
               <TrustLine />
             </div>
           </div>
@@ -51,30 +45,30 @@ export default function UsernameLanding({
 
         <section id="how-it-works" className="section">
           <div className="container">
-            <Reveal>
+            <div>
               <span className="label">How it works</span>
               <h2 style={{ marginTop: 12, marginBottom: 48 }}>Three steps, no account.</h2>
-            </Reveal>
-            <Reveal>
+            </div>
+            <div>
               <div className="drawline" style={{ height: 1, background: "var(--line-strong)", marginBottom: 32 }} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 32 }}>
                 {STEPS.map(s => (
                   <div key={s.n}>
-                    <span className="mono" style={{ color: "var(--gold-ink)", fontSize: 14 }}>{s.n}</span>
+                    <span className="mono" style={{ color: "var(--text-secondary)", fontSize: 14 }}>{s.n}</span>
                     <h3 style={{ fontSize: 19, margin: "10px 0 6px" }}>{s.t}</h3>
                     <p style={{ color: "var(--ink-2)", fontSize: "var(--t-small)" }}>{s.d}</p>
                   </div>
                 ))}
               </div>
-            </Reveal>
+            </div>
           </div>
         </section>
 
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="container">
-            <Reveal>
+            <div>
               <div className="article">{children}</div>
-            </Reveal>
+            </div>
           </div>
         </section>
 

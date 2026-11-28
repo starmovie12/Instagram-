@@ -136,7 +136,7 @@ export default function FakeFollowerChecker() {
             </div>
 
             <div style={{ textAlign: "center", padding: "8px 0 20px" }}>
-              <div className="mono" style={{ fontSize: 52, fontWeight: 700, color: scoreColor }}>{report.grade}</div>
+              <div className="mono" style={{ fontSize: 52, fontWeight: 600, color: scoreColor }}>{report.grade}</div>
               <div className="label" style={{ marginTop: 4 }}>Audience quality score · {report.score}/100</div>
               <div aria-hidden="true" style={{ height: 8, borderRadius: 99, background: "var(--surface-2)", border: "1px solid var(--line)", marginTop: 14, overflow: "hidden", maxWidth: 360, marginLeft: "auto", marginRight: "auto" }}>
                 <div style={{ width: `${report.score}%`, height: "100%", background: scoreColor, borderRadius: 99, transition: "width 600ms var(--ease-silk)" }} />

@@ -96,10 +96,6 @@ export function pairsFor(css: string, theme: Theme): Pair[] {
   const white = paint(t, "--text-on-primary", base);
   const cta = worstOnGradient(white, gradientStops(t["--cta-gradient"] ?? ""));
   out.push({ theme, fg: "--text-on-primary", bg: "--cta-gradient (101 samples, min)", kind: "text", use: "CTA label — worst point of gradient", fgHex: toHex(white), bgHex: toHex(cta.at), ratio: cta.ratio, min: TEXT_MIN });
-  // Hero banner copy over each hero background stop
-  for (const stop of gradientStops(t["--hero-bg"] ?? "")) {
-    for (const f of ["--hero-ink", "--hero-ink-2", "--text-brand"]) add(f, `--hero-bg stop ${toHex(stop)}`, stop, "text", "Hero banner copy");
-  }
   return out;
 }
 

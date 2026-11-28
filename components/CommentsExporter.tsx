@@ -92,7 +92,7 @@ export default function CommentsExporter() {
       {comments.length > 0 && result && (
         <div className="card intro-rise" style={{ padding: 20 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
-            <span className="label" style={{ color: "var(--gold-ink)" }}>
+            <span className="label">
               {comments.length} recent comments · @{result.username}
             </span>
             <span style={{ display: "flex", gap: 8 }}>

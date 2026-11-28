@@ -31,7 +31,7 @@ function Tile({ t }: { t: ToolItem }) {
       <ToolIcon category={t.category} size={56} />
       <span className="tt__name">{t.name}</span>
       <span className="tt__desc">{t.description}</span>
-      {t.badge && <span className="tt__badge">{t.badge}</span>}
+      {t.badge && t.badge !== "Popular" && t.badge !== "Hot" && <span className="tt__badge">{t.badge}</span>}
     </Link>
   );
 }
@@ -147,7 +147,7 @@ export default function ToolsScreen() {
             {appTiles.map((p) => (
               <li key={p.id}>
                 <Link href={p.route} className="ts__app" onClick={() => haptic("Light")}>
-                  <PlatformTile name={p.iconKey} size={56} showLabel={false} withStyles />
+                  <PlatformTile name={p.iconKey} size={56} showLabel={false} />
                   <span>{p.name}</span>
                 </Link>
               </li>

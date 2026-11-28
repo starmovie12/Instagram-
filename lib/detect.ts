@@ -162,14 +162,3 @@ export function detectUsername(raw: string, allowBare: boolean): string | null {
   }
   return null;
 }
-
-/** Ek raw input ke liye ek-line detection (UI chip ke liye). */
-export function detectInput(raw: string): Detected | { type: "none" } {
-  const links = extractLinks(raw);
-  if (!links.length) {
-    return detectUsername(raw, true) ? { type: "live", platform: "instagram", kind: "profile", isUsername: true } : { type: "none" };
-  }
-  const n = normalizeLink(links[0]);
-  if ("rejected" in n) return { type: "unknown" };
-  return detectUrl(n.url);
-}

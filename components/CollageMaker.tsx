@@ -105,7 +105,7 @@ export default function CollageMaker() {
         </div>
         <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, color: "var(--ink-2)", cursor: "pointer" }}>
           <input type="checkbox" checked={gold} onChange={(e) => setGold(e.target.checked)} style={{ accentColor: "var(--gold-ink)", width: 16, height: 16 }} />
-          Gold gradient borders ✨
+          Gradient borders
         </label>
         <button className="btn btn-molten" onClick={download} disabled={!imgs.length} style={{ height: 50, justifyContent: "center" }}>
           <Download size={16} strokeWidth={1.5} /> Download collage

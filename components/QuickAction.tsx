@@ -66,7 +66,7 @@ export default function QuickAction() {
           <button type="submit" className="pd-btn pd-btn--pri">Go <ArrowRight size={18} aria-hidden="true" /></button>
         </form>
       )}
-      <style>{`.qa-spin{animation:qaSpin .8s linear infinite}@keyframes qaSpin{to{transform:rotate(360deg)}}.pd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:999px;cursor:pointer;font-weight:800;font-size:16px;border:0}.pd-btn--pri{color:var(--on-accent);background:var(--gradient-button)}.pd-field{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 12px 0 16px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--line-strong);color:var(--ink-3)}`}</style>
+      <style>{`.qa-spin{animation:spin .8s linear infinite}.pd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 var(--sp-5);border-radius:var(--radius-base);cursor:pointer;font:600 16px/24px var(--font-stack);border:0}.pd-btn--pri{color:var(--text-on-primary);background:var(--cta-gradient)}.pd-field{display:flex;align-items:center;gap:var(--sp-2);min-height:52px;padding:0 var(--sp-3) 0 var(--sp-4);border-radius:var(--radius-base);background:var(--bg-surface-sunken);border:1px solid var(--border-default);color:var(--text-secondary)}`}</style>
     </div>
   );
 }

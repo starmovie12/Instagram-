@@ -136,7 +136,7 @@ export default function AccountHealth() {
             </div>
 
             <div style={{ textAlign: "center", padding: "8px 0 20px" }}>
-              <div className="mono" style={{ fontSize: 56, fontWeight: 700, color }}>{report.grade}</div>
+              <div className="mono" style={{ fontSize: 56, fontWeight: 600, color }}>{report.grade}</div>
               <div className="label" style={{ marginTop: 4 }}>Account health · {report.total}/100</div>
             </div>
 
@@ -156,7 +156,7 @@ export default function AccountHealth() {
 
             <button className={`btn btn-secondary gold ${copied ? "tick" : ""}`} onClick={share} style={{ fontSize: 13, marginTop: 20 }}>
               {copied ? <Check size={14} strokeWidth={2} className="coin-in" /> : <Copy size={14} strokeWidth={1.5} />}
-              {copied ? "Copied — share it!" : "Copy report to share"}
+              {copied ? "Copied — share it" : "Copy report to share"}
             </button>
 
             <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 16, lineHeight: 1.6 }}>

@@ -5,7 +5,7 @@
 @media (min-width: 600px) { .hs { padding-inline: var(--sp-6); } }
 @media (min-width: 1200px) { .hs { padding-inline: 0; } }
 .hs-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-4); }
-.hs-h1 { margin: 0; font: 700 var(--fs-page-title)/var(--lh-page-title) var(--font-stack); letter-spacing: -0.01em; color: var(--text-primary); }
+.hs-h1 { margin: 0; font: 600 var(--fs-page-title)/var(--lh-page-title) var(--font-stack); letter-spacing: -0.01em; color: var(--text-primary); }
 .hs-count { color: var(--text-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
 .hs-saved {
   display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--radius-full);
@@ -75,12 +75,12 @@
 .hs-zone__note { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font: 400 14px/20px var(--font-stack); }
 
 .hs-empty { display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-12) var(--sp-4); text-align: center; }
-.hs-empty__icon { width: 72px; height: 72px; display: grid; place-items: center; border-radius: var(--radius-card); background: var(--color-primary-subtle); color: var(--text-brand); margin-bottom: var(--sp-2); }
-.hs-empty__t { margin: 0; font: 700 var(--fs-section)/var(--lh-section) var(--font-stack); color: var(--text-primary); }
+.hs-empty__icon { width: 72px; height: 72px; display: grid; place-items: center; border-radius: var(--radius-card); background: var(--bg-surface-sunken); border: 1px solid var(--border-subtle); color: var(--text-secondary); margin-bottom: var(--sp-2); }
+.hs-empty__t { margin: 0; font: 600 var(--fs-section)/var(--lh-section) var(--font-stack); color: var(--text-primary); }
 .hs-empty__b { margin: 0; max-width: 36ch; color: var(--text-secondary); font: 400 15px/22px var(--font-stack); }
 .hs-cta {
   margin-top: var(--sp-3); display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 var(--sp-6);
   border-radius: var(--radius-base); background: var(--cta-gradient); color: var(--text-on-primary); box-shadow: var(--shadow-button-primary);
-  font: 700 16px/24px var(--font-stack); text-decoration: none;
+  font: 600 16px/24px var(--font-stack); text-decoration: none;
 }
 @media (prefers-reduced-motion: reduce) { .hs-chips, .hs-chip, .hs-btn { transition: none; } }

@@ -35,7 +35,7 @@ type Keys =
   | "ws.paste" | "ws.download" | "ws.fetching" | "ws.inputLabel" | "ws.types" | "ws.more" | "ws.moreTitle" | "ws.autoSelected" | "ws.detected" | "ws.change" | "ws.recent" | "ws.recentTitle" | "ws.regrab" | "ws.delete" | "ws.removed" | "ws.undo" | "ws.redirect" | "ws.mismatch" | "ws.mismatchGo" | "ws.kindMismatch" | "ws.switchTo" | "ws.useAuto" | "ws.wrongLink" | "ws.findOn" | "ws.extra" | "ws.started" | "ws.ready" | "ws.offline" | "ws.offlineRetry" | "ws.offlineCancel" | "ws.offlineHistory" | "ws.hintTitle" | "ws.hint1" | "ws.hint2" | "ws.hint3" | "res.ready" | "res.downloadHd" | "res.downloadAll" | "res.downloadItem" | "res.dp" | "res.quality" | "res.qualityTitle" | "res.more" | "res.thumb" | "res.audio" | "res.share" | "res.caption" | "res.copyCaption" | "res.copyTags" | "res.copied" | "res.readMore" | "res.readLess" | "res.mentions" | "res.another" | "res.packing" | "res.zipFailed" | "res.iosHint" | "res.views" | "res.likes" | "err.private.t" | "err.private.b" | "err.invalid.t" | "err.invalid.b" | "err.rate.t" | "err.rate.b" | "err.story.t" | "err.story.b" | "err.down.t" | "err.down.b" | "err.notfound.t" | "err.notfound.b" | "err.banned.t" | "err.banned.b" | "err.contact" | "err.pasteAnother" | "err.retry" | "err.viewProfile"
   | "ws.ph.story" | "ws.ph.profile" | "ws.ph.highlights" | "ws.ph.audio" | "ws.features" | "ws.result" | "ws.loading" | "res.tooBig" | "res.verified" | "res.itemAlt" | "res.dpAlt" | "res.followers" | "res.following" | "res.posts" | "res.saved" | "pe.stories" | "pe.highlights" | "pe.noHighlights" | "pe.nothing" | "pe.highlight" | "pe.storyAlt" | "pe.label"
   | "err.retryIn" | "err.offline.t"
-  | "hs.title" | "hs.saved" | "hs.filter" | "hs.all" | "hs.moreApps" | "hs.regrab" | "hs.delete" | "hs.removed" | "hs.item" | "hs.clearAll" | "hs.clearAllHistory" | "hs.confirm" | "hs.cleared" | "hs.local" | "hs.emptyT" | "hs.emptyB" | "hs.emptyCta" | "hs.media" | "st.title" | "st.appearance" | "st.language" | "st.dark" | "st.solid" | "st.solidD" | "st.ambient" | "st.ambientD" | "st.downloads" | "st.autoFetch" | "st.autoFetchD" | "st.autoRoute" | "st.autoRouteD" | "st.autoSave" | "st.autoSaveD" | "st.quality" | "st.qualityHd" | "st.qualitySaver" | "st.clipboard" | "st.clipboardD" | "st.sound" | "st.haptics" | "st.hapticsD" | "st.hapticsIos" | "st.advanced" | "st.sessionLabel" | "st.sessionHelp" | "st.sessionWarn" | "st.sessionShow" | "st.sessionHide" | "st.remember" | "st.rememberD" | "st.sessionRemove" | "st.sessionRemoved" | "st.cobaltLabel" | "st.cobaltHelp" | "st.cobaltErr" | "st.save" | "st.saved" | "st.storage" | "st.clearHistory" | "st.clearHistoryD" | "st.clear" | "st.reset" | "st.resetD" | "st.resetBtn" | "st.resetDone" | "st.links" | "st.support" | "st.version"
+  | "hs.title" | "hs.saved" | "hs.filter" | "hs.all" | "hs.moreApps" | "hs.regrab" | "hs.delete" | "hs.removed" | "hs.item" | "hs.clearAll" | "hs.clearAllHistory" | "hs.confirm" | "hs.cleared" | "hs.local" | "hs.emptyT" | "hs.emptyB" | "hs.emptyCta" | "hs.media" | "st.title" | "st.appearance" | "st.language" | "st.dark" | "st.solid" | "st.solidD" | "st.downloads" | "st.autoFetch" | "st.autoFetchD" | "st.autoRoute" | "st.autoRouteD" | "st.autoSave" | "st.autoSaveD" | "st.quality" | "st.qualityHd" | "st.qualitySaver" | "st.clipboard" | "st.clipboardD" | "st.sound" | "st.haptics" | "st.hapticsD" | "st.hapticsIos" | "st.advanced" | "st.sessionLabel" | "st.sessionHelp" | "st.sessionWarn" | "st.sessionShow" | "st.sessionHide" | "st.remember" | "st.rememberD" | "st.sessionRemove" | "st.sessionRemoved" | "st.cobaltLabel" | "st.cobaltHelp" | "st.cobaltErr" | "st.save" | "st.saved" | "st.storage" | "st.clearHistory" | "st.clearHistoryD" | "st.clear" | "st.reset" | "st.resetD" | "st.resetBtn" | "st.resetDone" | "st.links" | "st.support" | "st.version"
   | "tour.label" | "tour.s1t" | "tour.s1b" | "tour.s2t" | "tour.s2b" | "tour.s3t" | "tour.s3b" | "tour.step" | "tour.skip" | "tour.next" | "tour.done" | "install.title" | "install.body" | "install.cta" | "install.later"
   | "offline.title" | "offline.body" | "offline.retry" | "offline.history" | "offline.tip";
 
@@ -107,10 +107,10 @@ const EN: Record<Keys, string> = {
   "app.err.private": "This account is private — only public content can be downloaded",
   "home.placeholder": "Paste Instagram, Facebook, or any link…",
   "home.inputLabel": "Paste a link or @username",
-  "home.paste": "Paste Link",
-  "home.grab": "Grab Media",
+  "home.paste": "Paste",
+  "home.grab": "Download",
   "home.clear": "Clear",
-  "home.howto": "How to Download",
+  "home.howto": "How to download",
   "home.tools": "Tools & Platforms",
   "home.viewAll": "View All",
   "home.allTools": "All Tools",
@@ -119,7 +119,7 @@ const EN: Record<Keys, string> = {
   "home.howtoCopy": "How to copy a link?",
   "home.howtoStep1": "Open the post, reel or video in the app.",
   "home.howtoStep2": "Tap Share → Copy link.",
-  "home.howtoStep3": "Come back here and tap Paste Link.",
+  "home.howtoStep3": "Come back here and tap Paste.",
   "platform.tag.instagram": "Reels · Stories · Photos",
   "platform.tag.facebook": "Videos · Reels",
   "platform.tag.youtube": "Thumbnails",
@@ -275,8 +275,6 @@ const EN: Record<Keys, string> = {
   "st.dark": "Dark mode",
   "st.solid": "Solid surfaces",
   "st.solidD": "Turns off glass blur — easier to read, lighter on older phones",
-  "st.ambient": "Ambient glow",
-  "st.ambientD": "Soft colour backdrop on Home and Tools",
   "st.downloads": "Download preferences",
   "st.autoFetch": "Auto-fetch on paste",
   "st.autoFetchD": "On an app page, fetching starts as soon as a link is pasted",

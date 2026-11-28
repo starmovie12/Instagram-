@@ -45,7 +45,7 @@ function Delta({ before, after }: { before: Snap; after: Snap }) {
             <span style={{ color: "var(--ink-3)" }}>{label}</span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
               <span className="mono" style={{ color: "var(--ink-3)" }}>{fmt(b)} → <b style={{ color: "var(--ink)" }}>{fmt(a)}</b></span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontWeight: 700, color: d === 0 ? "var(--ink-3)" : up ? "var(--gold-ink)" : "var(--err)" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontWeight: 600, color: d === 0 ? "var(--ink-3)" : up ? "var(--gold-ink)" : "var(--err)" }}>
                 {d !== 0 && (up ? <TrendingUp size={13} strokeWidth={2} /> : <TrendingDown size={13} strokeWidth={2} />)}
                 {up ? "+" : ""}{fmt(d)}
               </span>
@@ -162,7 +162,7 @@ export default function TimeCapsule() {
                   <div style={{ height: "100%", width: `${Math.min(100, ((LOCK_DAYS - daysLeft) / LOCK_DAYS) * 100)}%`, background: "var(--gold-300)", borderRadius: 99 }} />
                 </div>
                 <p style={{ fontSize: 13, color: "var(--ink-2)", marginTop: 10, display: "flex", alignItems: "center", gap: 6 }}>
-                  <Hourglass size={13} strokeWidth={1.5} /> {daysLeft} {daysLeft === 1 ? "day" : "days"} to go — locked until then. 🔒
+                  <Hourglass size={13} strokeWidth={1.5} /> {daysLeft} {daysLeft === 1 ? "day" : "days"} to go — locked until then
                 </p>
               </div>
             )}
@@ -171,13 +171,13 @@ export default function TimeCapsule() {
               <button className="btn btn-molten" onClick={() => open(cap)} disabled={openingId === cap.id}
                 style={{ marginTop: 14, width: "100%", justifyContent: "center" }}>
                 {openingId === cap.id ? <Hourglass size={16} strokeWidth={1.5} className="coin-in" /> : <Unlock size={16} strokeWidth={1.5} />}
-                {openingId === cap.id ? "Opening…" : "Open capsule 🎁"}
+                {openingId === cap.id ? "Opening…" : "Open capsule"}
               </button>
             )}
 
             {isOpen && opened && (
               <div className="intro-rise" style={{ marginTop: 6 }}>
-                <span className="label" style={{ color: "var(--gold-ink)", display: "block", marginTop: 10 }}>
+                <span className="label" style={{ display: "block", marginTop: 10 }}>
                   {LOCK_DAYS} days later — here&apos;s your growth
                 </span>
                 <Delta before={opened.before} after={opened.after} />

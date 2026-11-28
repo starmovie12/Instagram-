@@ -60,7 +60,7 @@ export default function LinkShortener() {
 
       {short && (
         <div className="card intro-rise" style={{ padding: 20, borderColor: "var(--gold-300)" }}>
-          <span className="label" style={{ color: "var(--gold-ink)", display: "block", marginBottom: 10 }}>Your short link ✂️</span>
+          <span className="label" style={{ display: "block", marginBottom: 10 }}>Your short link</span>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <code className="well mono" style={{ padding: "12px 14px", fontSize: 14, color: "var(--gold-ink)", flex: "1 1 220px", overflowWrap: "anywhere" }}>{short}</code>
             <button className={`btn btn-secondary gold ${copied ? "tick" : ""}`} onClick={copy} style={{ fontSize: 13 }}>

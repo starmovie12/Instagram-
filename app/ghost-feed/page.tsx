@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <SimpleToolLanding
       eyebrow="Ghost Feed"
-      h1={<>Who stopped <em className="gilded">posting?</em> 👻</>}
+      h1={<>Who stopped <em className="gilded">posting?</em></>}
       lead="Add the accounts you care about and see who's gone quiet — ranked by how long since their last post, ghosts on top."
       tool={<GhostFeed />}
       faq={[

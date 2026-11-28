@@ -60,33 +60,24 @@ export default function InstallAppButton({ variant = "pill" }: { variant?: "pill
         boxShadow: "var(--shadow-card)",
       }}
     >
-      <svg width="34" height="40" viewBox="6 0 28 40" fill="none" aria-hidden="true" style={{ flexShrink: 0, width: "clamp(24px, 14px + 2.4vw, 34px)", height: "auto", aspectRatio: "34 / 40" }}>
-        <defs>
-          <linearGradient id="iab_phone" x1="6" y1="36" x2="34" y2="4" gradientUnits="userSpaceOnUse">
-            <stop style={{ stopColor: "var(--cta-start)" }} />
-            <stop offset="1" style={{ stopColor: "var(--cta-end)" }} />
-          </linearGradient>
-        </defs>
-        <rect x="9" y="3" width="22" height="34" rx="5" stroke="url(#iab_phone)" strokeWidth="2.4" />
-        <path d="M16.5 7h7" stroke="url(#iab_phone)" strokeWidth="2.2" strokeLinecap="round" />
+      <svg width="34" height="40" viewBox="6 0 28 40" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: "var(--text-secondary)", width: "clamp(24px, 14px + 2.4vw, 34px)", height: "auto", aspectRatio: "34 / 40" }}>
+        <rect x="9" y="3" width="22" height="34" rx="5" stroke="currentColor" strokeWidth="2" />
+        <path d="M16.5 7h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
-            fontWeight: 800,
+            fontWeight: 600,
             fontSize: "clamp(15px, 11px + 1vw, 18px)",
             lineHeight: 1.2,
-            background: "linear-gradient(90deg, var(--gold-400) 0%, var(--c-violet-2) 60%, var(--c-magenta) 100%)",
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            WebkitTextFillColor: "transparent",
+            color: "var(--text-primary)",
           }}
         >
           Install App
         </div>
         <div style={{ fontSize: "clamp(11px, 9px + .5vw, 12px)", color: "var(--ink-2)", marginTop: 2, lineHeight: 1.3 }}>
-          Get faster downloads &amp; easy access
+          Opens from your home screen, works offline
         </div>
       </div>
 
@@ -102,13 +93,12 @@ export default function InstallAppButton({ variant = "pill" }: { variant?: "pill
           minWidth: 64,
           padding: "0 clamp(14px, 8px + 1.6vw, 20px)",
           borderRadius: "clamp(11px, 8px + .8vw, 14px)",
-          border: "none",
           cursor: "pointer",
-          color: "var(--on-accent)",
-          fontWeight: 800,
+          color: "var(--text-primary)",
+          fontWeight: 600,
           fontSize: "clamp(13px, 11px + .5vw, 15px)",
-          background: "var(--gradient-button)",
-          boxShadow: "0 8px 22px -8px rgb(var(--c-cyan-rgb) / 0.55)",
+          background: "var(--bg-surface)",
+          border: "1px solid var(--border-default)",
         }}
       >
         Install
@@ -121,7 +111,7 @@ export default function InstallAppButton({ variant = "pill" }: { variant?: "pill
       {variant === "card" ? installCard : (
       <button className="btn btn-molten iab" onClick={install}
         aria-label="Install the InstaGrab app" title="Install the app — works offline, opens from your home screen"
-        style={{ height: 38, padding: "0 14px", fontSize: 13, borderRadius: 999 }}>
+        style={{ height: 40, padding: "0 14px", fontSize: 13 }}>
         <Download size={15} strokeWidth={1.75} />
         <span className="iab-label">Install App</span>
       </button>
@@ -139,26 +129,26 @@ export default function InstallAppButton({ variant = "pill" }: { variant?: "pill
             {isIos ? (
               <ol style={{ display: "flex", flexDirection: "column", gap: 12, listStyle: "none", padding: 0 }}>
                 <li style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, color: "var(--ink-2)" }}>
-                  <Share size={18} strokeWidth={1.5} style={{ color: "var(--gold-ink)", flexShrink: 0 }} />
+                  <Share size={18} strokeWidth={1.5} style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
                   Tap the <b>Share</b> button in Safari&apos;s toolbar
                 </li>
                 <li style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, color: "var(--ink-2)" }}>
-                  <PlusSquare size={18} strokeWidth={1.5} style={{ color: "var(--gold-ink)", flexShrink: 0 }} />
+                  <PlusSquare size={18} strokeWidth={1.5} style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
                   Scroll and tap <b>Add to Home Screen</b>
                 </li>
                 <li style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, color: "var(--ink-2)" }}>
-                  <Download size={18} strokeWidth={1.5} style={{ color: "var(--gold-ink)", flexShrink: 0 }} />
+                  <Download size={18} strokeWidth={1.5} style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
                   Tap <b>Add</b> — InstaGrab appears like a real app
                 </li>
               </ol>
             ) : (
               <ol style={{ display: "flex", flexDirection: "column", gap: 12, listStyle: "none", padding: 0 }}>
                 <li style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, color: "var(--ink-2)" }}>
-                  <MoreVertical size={18} strokeWidth={1.5} style={{ color: "var(--gold-ink)", flexShrink: 0 }} />
+                  <MoreVertical size={18} strokeWidth={1.5} style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
                   Open your browser&apos;s <b>⋮ menu</b>
                 </li>
                 <li style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, color: "var(--ink-2)" }}>
-                  <Download size={18} strokeWidth={1.5} style={{ color: "var(--gold-ink)", flexShrink: 0 }} />
+                  <Download size={18} strokeWidth={1.5} style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
                   Tap <b>Install app</b> (or <b>Add to Home screen</b>)
                 </li>
               </ol>

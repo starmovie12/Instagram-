@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <SimpleToolLanding
       eyebrow="AI profile roaster"
-      h1={<>Get your profile <em className="gilded">roasted</em>. 🔥</>}
+      h1={<>Get your profile <em className="gilded">roasted</em></>}
       lead="Drop a @username — the AI reads the bio and stats, then serves a roast worthy of the group chat. Hinglish default, obviously."
       tool={<ProfileRoaster />}
       faq={[

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import HowToButton from "@/components/HowToButton";
-import HeroBanner from "@/components/HeroBanner";
+import HomeHero from "@/components/HomeHero";
 import SmartLinkBox from "@/components/SmartLinkBox";
 import HomeToolsGrid from "@/components/HomeToolsGrid";
 import JsonLd from "@/components/JsonLd";
@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Home (PRD §7, AC-5): Header → Banner → Smart Link Box → How to Download →
+ * Home (PRD §7, AC-5, unslop pass): Header → Hero (headline, Smart Link Box, How to download;
+ * a result preview on desktop) →
  * Tools & Platforms — and nothing after (no footer, FAQ, ad or result; the box only
  * routes). Header + Island/Rail come from AppShell. Static, zero network calls.
  */
@@ -27,12 +28,11 @@ export default function Home() {
       <HomeEntrance />
       <main className="home">
         <div className="home-rise" style={{ ["--rise-delay" as string]: "0ms" }}>
-          <HeroBanner />
+          <HomeHero>
+            <div className="home__box"><SmartLinkBox /></div>
+            <HowToButton />
+          </HomeHero>
         </div>
-        <div className="home-rise home__box" style={{ ["--rise-delay" as string]: "60ms" }}>
-          <SmartLinkBox />
-        </div>
-        <HowToButton />
         <HomeToolsGrid />
       </main>
     </>

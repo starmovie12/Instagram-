@@ -19,7 +19,7 @@ export default function Page() {
       faq={[
         { q: "What is small caps and why does it work in bios?", a: "It's not a font — each letter is a special Unicode character (ᴀ ʙ ᴄ) that Instagram treats as normal text. That's why it survives in bios, captions and comments where real fonts can't go." },
         { q: "When should I use UPPERCASE?", a: "Sparingly and strategically — a caps HOOK LINE at the top of a caption stops the scroll, but full-caps paragraphs read as shouting and hurt readability." },
-        { q: "What's alternating case for?", a: "The sPoNgEbOb MoCkInG mEmE format — sarcasm's official typeface. Use responsibly. 😄" },
+        { q: "What's alternating case for?", a: "The sPoNgEbOb MoCkInG mEmE format — sarcasm's official typeface. Use responsibly." },
       ]}
     >
       <h2>Case is tone</h2>

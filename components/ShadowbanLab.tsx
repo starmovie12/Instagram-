@@ -146,7 +146,7 @@ export default function ShadowbanLab() {
               <p style={{ color: "var(--ink-2)", fontSize: 13, marginTop: 3 }}>@{report.username} · {V.sub}</p>
             </div>
             <div style={{ textAlign: "center", flexShrink: 0 }}>
-              <div style={{ fontSize: 26, fontWeight: 800, color: V.color, lineHeight: 1 }}>{report.score}</div>
+              <div style={{ fontSize: 26, fontWeight: 600, color: V.color, lineHeight: 1 }}>{report.score}</div>
               <div className="mono" style={{ fontSize: 10, color: "var(--ink-3)", marginTop: 3 }}>REACH /100</div>
             </div>
           </div>

@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <>
       <main className="container" style={{ padding: "56px 24px 64px", textAlign: "center", maxWidth: 640 }}>
-        <p className="label intro-rise" style={{ color: "var(--gold-ink)" }}>404</p>
+        <p className="label intro-rise">404</p>
         <h1 className="intro-rise" style={{ fontSize: "var(--t-h2)", marginTop: 16, ["--dl" as string]: "100ms" }}>
           This page doesn&apos;t <em className="gilded">exist</em>.
         </h1>

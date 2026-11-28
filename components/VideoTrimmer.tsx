@@ -141,7 +141,7 @@ export default function VideoTrimmer() {
 
           {outUrl && (
             <div className="card intro-rise" style={{ padding: 18, borderColor: "var(--gold-300)" }}>
-              <span className="label" style={{ color: "var(--gold-ink)", display: "block", marginBottom: 10 }}>Your clip ✂️</span>
+              <span className="label" style={{ display: "block", marginBottom: 10 }}>Your clip</span>
               <video src={outUrl} controls playsInline style={{ width: "100%", maxHeight: 320, borderRadius: 14 }} />
               <a className="btn btn-molten" href={outUrl} download="instagrab-clip.webm" style={{ marginTop: 12 }}>
                 <Download size={16} strokeWidth={1.5} /> Download clip (WebM)

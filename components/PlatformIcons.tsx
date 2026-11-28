@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, ChevronRight, Zap } from "lucide-react";
+import React, { useId } from "react";
+import "./platform-icons.css";
 
 /**
  * Rounded-square brand tiles used by the homepage hero illustration and the
  * "Tools Auto-Supported" strip. Pure inline SVG — no external images.
  *
  * Exports: default PlatformIcon (sirf icon), PlatformTile (48px tap area + label),
- * PlatformStrip (mobile par swipe, desktop par wrap), PlatformStyles, PLATFORM_LABEL.
+ * PLATFORM_LABEL. Tile styles: components/platform-icons.css.
  */
 export type PlatformKey =
   | "instagram"
@@ -455,47 +455,6 @@ export const PLATFORM_LABEL: Record<PlatformKey, string> = {
   tubi: "Tubi",
 };
 
-const CSS = `
-.pf-tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  min-width:48px;min-height:48px;padding:2px;margin:0;border:0;background:none;color:inherit;font:inherit;
-  text-decoration:none;border-radius:16px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
-  transition:transform .15s ease}
-.pf-tile[data-interactive="true"]{cursor:pointer}
-.pf-tile__label{font-size:.75rem;line-height:1.2;font-weight:600;opacity:.85;white-space:nowrap}
-.pf-tile:focus-visible{outline:3px solid var(--pf-focus,var(--c-cyan,#22E4FF));outline-offset:3px}
-.pf-tile[data-interactive="true"]:active{transform:scale(.94)}
-@media (hover:hover) and (pointer:fine){
-  .pf-tile[data-interactive="true"]:hover{transform:translateY(-3px)}
-  .pf-tile[data-interactive="true"]:hover .pf-tile__label{opacity:1}
-}
-@media (prefers-reduced-motion:reduce){
-  .pf-tile{transition:none}
-  .pf-tile[data-interactive="true"]:hover,.pf-tile[data-interactive="true"]:active{transform:none}
-}
-.pf-strip{display:flex;gap:8px;list-style:none;margin:0;padding:8px 28px 8px 16px;overflow-x:auto;
-  overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 24px),transparent 100%);
-  mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 24px),transparent 100%)}
-.pf-strip::-webkit-scrollbar{display:none}
-.pf-strip>li{flex:0 0 auto;scroll-snap-align:start;display:flex}
-.pf-strip .pf-tile{min-width:64px}
-@media (min-width:768px){
-  .pf-strip{flex-wrap:wrap;justify-content:center;gap:16px 24px;padding:8px 0;overflow:visible;
-    -webkit-mask-image:none;mask-image:none}
-  .pf-strip .pf-tile{min-width:72px}
-}
-.pf-strip:focus-visible{outline:2px solid var(--pf-focus,var(--c-cyan,#22E4FF));outline-offset:-2px;border-radius:14px}
-@media (forced-colors:active){
-  .pf-tile:focus-visible{outline:3px solid Highlight}
-  .pf-strip:focus-visible{outline:2px solid Highlight}
-}
-`;
-
-export function PlatformStyles() {
-  return <style>{CSS}</style>;
-}
-
 /** Icon + label, kam se kam 48px tap area. href => <a>, onClick => <button>, warna sirf dikhne wala. */
 export function PlatformTile({
   name,
@@ -504,7 +463,6 @@ export function PlatformTile({
   label,
   href,
   onClick,
-  withStyles = true,
   style,
 }: {
   name: PlatformKey;
@@ -513,7 +471,6 @@ export function PlatformTile({
   label?: string;
   href?: string;
   onClick?: () => void;
-  withStyles?: boolean;
   style?: React.CSSProperties;
 }) {
   const text = label ?? PLATFORM_LABEL[name];
@@ -527,7 +484,6 @@ export function PlatformTile({
   const common = { className: "pf-tile", "data-interactive": interactive, style } as const;
   return (
     <>
-      {withStyles && <PlatformStyles />}
       {href ? (
         <a {...common} href={href} aria-label={showLabel ? undefined : text} title={showLabel ? undefined : text}>{inner}</a>
       ) : onClick ? (
@@ -536,183 +492,5 @@ export function PlatformTile({
         <div {...common}>{inner}</div>
       )}
     </>
-  );
-}
-
-const DEFAULT_ITEMS: PlatformKey[] = [
-  "instagram", "facebook", "pinterest", "x", "tiktok", "youtube", "reels", "story", "threads",
-];
-
-/** "Tools Auto-Supported" patti: phone par swipe row, desktop (768px+) par wrap + beech mein. */
-export function PlatformStrip({
-  items = DEFAULT_ITEMS,
-  hrefs,
-  onSelect,
-  showLabels = true,
-  iconSize = 44,
-  ariaLabel = "Supported platforms",
-  labels,
-  listRef,
-  onScroll,
-  focusable = false,
-  style,
-}: {
-  items?: PlatformKey[];
-  hrefs?: Partial<Record<PlatformKey, string>>;
-  onSelect?: (name: PlatformKey) => void;
-  showLabels?: boolean;
-  iconSize?: number | string;
-  ariaLabel?: string;
-  /** Chhote naam (IG, FB, P...) — na do to PLATFORM_LABEL use hota hai. */
-  labels?: Partial<Record<PlatformKey, string>>;
-  /** Scroll karne ke liye <ul> ka ref (ToolsAutoSupported ka › button isse chalata hai). */
-  listRef?: React.Ref<HTMLUListElement>;
-  onScroll?: React.UIEventHandler<HTMLUListElement>;
-  /** true => keyboard se row par focus (tiles clickable nahi hon tab bhi scroll ho sake). */
-  focusable?: boolean;
-  style?: React.CSSProperties;
-}) {
-  return (
-    <>
-      <PlatformStyles />
-      <ul
-        ref={listRef}
-        className="pf-strip"
-        role="list"
-        aria-label={ariaLabel}
-        tabIndex={focusable ? 0 : undefined}
-        onScroll={onScroll}
-        style={style}
-      >
-        {items.map((name) => (
-          <li key={name}>
-            <PlatformTile
-              name={name}
-              size={iconSize}
-              showLabel={showLabels}
-              label={labels?.[name]}
-              href={hrefs?.[name]}
-              onClick={onSelect ? () => onSelect(name) : undefined}
-              withStyles={false}
-            />
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-
-/* ------------------------------------------------------------------ */
-/* "N Tools Auto-Supported" sub-card (GoldenBar variant="neon" ke neeche) */
-/* ------------------------------------------------------------------ */
-
-/** Screenshot jaise chhote naam. Baaki platforms ka naam PLATFORM_LABEL se aata hai. */
-export const TOOLS_SHORT_LABEL: Partial<Record<PlatformKey, string>> = {
-  instagram: "IG",
-  facebook: "FB",
-  pinterest: "P",
-  youtube: "YT",
-};
-
-const TOOLS_ITEMS: PlatformKey[] = [
-  "instagram", "facebook", "pinterest", "x", "tiktok", "youtube", "reels", "story", "threads",
-];
-
-/**
- * Header (⚡ + count + "View All →") + scrollable tile row + circular "›" button.
- * `count` prop hai (default 33): SupportedTools.tsx ek "use client" module hai, isliye
- * yahan se ALL_SUPPORTED_TOOLS import nahi karte — parent number pass kare.
- * Styles: app/globals.css ke `.gb-neon .gbn-tools*` (GoldenBar neon card ke andar hi dikhta hai).
- */
-export function ToolsAutoSupported({
-  count = 33,
-  items = TOOLS_ITEMS,
-  href = "#all-tools",
-  style,
-}: {
-  count?: number;
-  items?: PlatformKey[];
-  href?: string;
-  style?: React.CSSProperties;
-}) {
-  const listRef = useRef<HTMLUListElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-
-  // Scroll position se fade-mask + › button ki state (start / end)
-  const measure = useCallback(() => {
-    const el = listRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    const start = el.scrollLeft <= 2;
-    const end = max <= 2 || el.scrollLeft >= max - 2;
-    setEdge((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-  }, []);
-
-  useEffect(() => {
-    measure();
-    window.addEventListener("resize", measure);
-    let ro: ResizeObserver | undefined;
-    if (typeof ResizeObserver !== "undefined" && listRef.current) {
-      ro = new ResizeObserver(measure);
-      ro.observe(listRef.current);
-    }
-    return () => {
-      window.removeEventListener("resize", measure);
-      ro?.disconnect();
-    };
-  }, [measure]);
-
-  const scrollNext = () => {
-    const el = listRef.current;
-    if (!el) return;
-    const reduce =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({
-      left: Math.max(el.clientWidth * 0.8, 160),
-      behavior: reduce ? "auto" : "smooth",
-    });
-  };
-
-  const fullNames = items.map((k) => PLATFORM_LABEL[k]).join(", ");
-
-  return (
-    <div className="gbn-tools" data-start={edge.start} data-end={edge.end} style={style}>
-      <div className="gbn-tools__head">
-        <p className="gbn-tools__title">
-          <span className="gbn-tools__bolt" aria-hidden="true">
-            <Zap size={18} strokeWidth={2} fill="currentColor" />
-          </span>
-          <span className="gbn-tools__count">{count}</span>
-          <span className="gbn-tools__label">Tools Auto-Supported</span>
-        </p>
-        <a className="gbn-tools__all" href={href}>
-          <span>View All</span>
-          <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
-        </a>
-      </div>
-
-      <div className="gbn-tools__row">
-        <PlatformStrip
-          items={items}
-          iconSize={48}
-          labels={TOOLS_SHORT_LABEL}
-          listRef={listRef}
-          onScroll={measure}
-          focusable
-          ariaLabel={`Supported platforms: ${fullNames}`}
-        />
-        <button
-          type="button"
-          className="gbn-tools__next"
-          onClick={scrollNext}
-          disabled={edge.end}
-          aria-label="Scroll platforms right"
-        >
-          <ChevronRight size={18} strokeWidth={2.4} aria-hidden="true" />
-        </button>
-      </div>
-    </div>
   );
 }

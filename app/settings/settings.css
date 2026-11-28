@@ -4,12 +4,12 @@
 .stg { width: 100%; max-width: 1120px; margin: 0 auto; padding: var(--sp-4) var(--sp-4) var(--sp-8); }
 @media (min-width: 600px) { .stg { padding-inline: var(--sp-6); } }
 @media (min-width: 1200px) { .stg { padding-inline: 0; } }
-.stg-h1 { margin: 0 0 var(--sp-4); font: 700 var(--fs-page-title)/var(--lh-page-title) var(--font-stack); letter-spacing: -0.01em; color: var(--text-primary); }
+.stg-h1 { margin: 0 0 var(--sp-4); font: 600 var(--fs-page-title)/var(--lh-page-title) var(--font-stack); letter-spacing: -0.01em; color: var(--text-primary); }
 .stg-cols { display: grid; gap: var(--sp-4); align-items: start; }
 @media (min-width: 1024px) { .stg-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stg-card--wide { grid-column: 1 / -1; } }
 .stg-card { padding: var(--sp-4) var(--sp-4) var(--sp-2); border-radius: var(--radius-card); background: var(--bg-surface); border: 1px solid var(--border-subtle); }
 .stg-card--skel { background: var(--overlay-shimmer-base); border-color: transparent; }
-.stg-h2 { margin: 0 0 var(--sp-1); font: 700 14px/20px var(--font-stack); letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-secondary); }
+.stg-h2 { margin: 0 0 var(--sp-1); font: 600 16px/24px var(--font-stack); color: var(--text-primary); }
 .stg-h2--btn { margin: 0; text-transform: none; letter-spacing: 0; }
 
 .st-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: 64px; padding: var(--sp-2) 0; border-top: 1px solid var(--border-subtle); }
@@ -42,7 +42,7 @@
 .stg-select svg { position: absolute; inset-inline-end: 12px; pointer-events: none; }
 [dir="rtl"] .stg-select select { padding: 0 var(--sp-3) 0 40px; }
 
-.stg-adv { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: 0; border: 0; background: none; color: var(--text-primary); font: 700 16px/22px var(--font-stack); text-align: start; cursor: pointer; }
+.stg-adv { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: 0; border: 0; background: none; color: var(--text-primary); font: 600 16px/22px var(--font-stack); text-align: start; cursor: pointer; }
 .stg-adv__chev { flex: 0 0 auto; color: var(--text-secondary); transition: transform var(--motion-base) var(--ease-standard); }
 .stg-adv[aria-expanded="true"] .stg-adv__chev { transform: rotate(180deg); }
 .stg-adv__body { display: grid; gap: var(--sp-2); padding: var(--sp-2) 0 var(--sp-4); }
@@ -73,7 +73,7 @@
 .stg-textbtn--danger { color: var(--color-destructive); }
 .stg-save {
   margin-top: var(--sp-3); width: 100%; min-height: 52px; border: 0; border-radius: var(--radius-base); background: var(--cta-gradient);
-  color: var(--text-on-primary); box-shadow: var(--shadow-button-primary); font: 700 16px/24px var(--font-stack); cursor: pointer;
+  color: var(--text-on-primary); box-shadow: var(--shadow-button-primary); font: 600 16px/24px var(--font-stack); cursor: pointer;
 }
 .stg-danger {
   flex: 0 0 auto; min-height: 48px; padding: 0 var(--sp-4); border-radius: var(--radius-full); border: 1px solid var(--border-destructive);

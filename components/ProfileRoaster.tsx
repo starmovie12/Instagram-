@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AtSign, Flame, Copy, Check, AlertTriangle, RefreshCw } from "lucide-react";
 import { dl, fmt, type ProfileFeed } from "@/lib/media";
 
-const LANGS: [string, string][] = [["hinglish", "Hinglish 🇮🇳"], ["english", "English"], ["hindi", "हिन्दी"]];
+const LANGS: [string, string][] = [["hinglish", "Hinglish"], ["english", "English"], ["hindi", "हिन्दी"]];
 
 function avg(ns: number[]) { return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0; }
 
@@ -78,7 +78,7 @@ export default function ProfileRoaster() {
           value={username} disabled={loading}
           onChange={(e) => setUsername(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && go()}
-          placeholder="Whose profile are we roasting today? 😈"
+          placeholder="Instagram username"
           aria-label="Instagram username"
           autoCapitalize="none" autoCorrect="off" spellCheck={false}
           style={{ flex: 1, minWidth: 0, background: "none", border: "none", fontSize: 15, color: "var(--ink)" }}
@@ -106,7 +106,7 @@ export default function ProfileRoaster() {
             <span>
               <b>@{profile.username}</b>
               <span className="mono" style={{ display: "block", fontSize: 12, color: "var(--ink-3)" }}>
-                {fmt(profile.followers)} followers · {profile.posts} posts · officially roasted 🔥
+                {fmt(profile.followers)} followers · {profile.posts} posts
               </span>
             </span>
           </div>
@@ -116,7 +116,7 @@ export default function ProfileRoaster() {
           <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
             <button className={`btn btn-secondary gold ${copied ? "tick" : ""}`} onClick={copy} style={{ fontSize: 13 }}>
               {copied ? <Check size={14} strokeWidth={2} className="coin-in" /> : <Copy size={14} strokeWidth={1.5} />}
-              {copied ? "Copied — send it!" : "Copy roast to share"}
+              {copied ? "Copied — send it" : "Copy roast to share"}
             </button>
             <button className="btn btn-secondary" onClick={go} disabled={loading} style={{ fontSize: 13 }}>
               <RefreshCw size={14} strokeWidth={1.5} /> Roast again

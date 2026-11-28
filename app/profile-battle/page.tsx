@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <SimpleToolLanding
       eyebrow="Profile battle · VS mode"
-      h1={<>Two profiles. <em className="gilded">One winner.</em> ⚔️</>}
+      h1={<>Two profiles. <em className="gilded">One winner</em></>}
       lead="Enter two usernames — we compare followers, engagement, likes and ratios, score both, and crown a champion."
       tool={<ProfileBattle />}
       faq={[

@@ -18,7 +18,7 @@ type Wrapped = {
 };
 
 function postingTime(night: number) {
-  return night > 0.5 ? "Late night 🌙" : night > 0.25 ? "Golden hour 🌇" : "Daytime ☀️";
+  return night > 0.5 ? "Late night" : night > 0.25 ? "Golden hour" : "Daytime";
 }
 
 export default function WrappedTool() {
@@ -101,15 +101,15 @@ export default function WrappedTool() {
               <b style={{ fontSize: 17 }}>@{data.username}</b>
               {data.isVerified && <BadgeCheck size={16} strokeWidth={2} style={{ color: "var(--gold-ink)" }} />}
             </div>
-            <p className="gilded" style={{ fontSize: 22, fontWeight: 700, margin: "14px 0 6px", lineHeight: 1.2 }}>{data.personality.title}</p>
+            <p className="gilded" style={{ fontSize: 22, fontWeight: 600, margin: "14px 0 6px", lineHeight: 1.2 }}>{data.personality.title}</p>
             {data.personality.line && <p style={{ color: "var(--ink-2)", fontSize: "var(--t-small)", maxWidth: 380, margin: "0 auto", lineHeight: 1.6 }}>{data.personality.line}</p>}
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 1, background: "var(--line)" }}>
             {cells.map(([label, value]) => (
               <div key={label} style={{ background: "var(--surface)", padding: "16px 10px", textAlign: "center" }}>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)" }}>{value}</div>
-                <div className="mono" style={{ fontSize: 10, color: "var(--ink-3)", marginTop: 4, textTransform: "uppercase", letterSpacing: ".04em" }}>{label}</div>
+                <div style={{ fontSize: 18, fontWeight: 600, color: "var(--ink)" }}>{value}</div>
+                <div className="mono" style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 4 }}>{label}</div>
               </div>
             ))}
           </div>
@@ -122,7 +122,7 @@ export default function WrappedTool() {
                 <img src={dl(data.bestPost.thumbnail, "best")} alt="Top post" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               </a>
               <div>
-                <span className="label" style={{ color: "var(--gold-ink)", display: "block", marginBottom: 6 }}>Top post of the year</span>
+                <span className="label" style={{ display: "block", marginBottom: 6 }}>Top post of the year</span>
                 <span style={{ display: "inline-flex", gap: 14, fontSize: 13, color: "var(--ink-2)" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Heart size={13} strokeWidth={1.5} /> {fmt(data.bestPost.likes)}</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><MessageCircle size={13} strokeWidth={1.5} /> {fmt(data.bestPost.comments)}</span>
@@ -134,7 +134,7 @@ export default function WrappedTool() {
           <div style={{ padding: 16, borderTop: "1px solid var(--line)" }}>
             <button className={`btn btn-secondary gold ${copied ? "tick" : ""}`} onClick={copy} style={{ fontSize: 13, width: "100%", justifyContent: "center" }}>
               {copied ? <Check size={14} strokeWidth={2} className="coin-in" /> : <Copy size={14} strokeWidth={1.5} />}
-              {copied ? "Copied — ab share karo!" : "Copy my Wrapped"}
+              {copied ? "Copied — ab share karo" : "Copy my Wrapped"}
             </button>
           </div>
         </div>

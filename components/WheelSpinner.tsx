@@ -160,10 +160,10 @@ export default function WheelSpinner() {
         </div>
         {winner && (
           <div className="card intro-rise" style={{ padding: 20, marginTop: 16, borderColor: "var(--gold-300)" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "var(--gold-ink)", fontWeight: 700, fontSize: 20 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "var(--gold-ink)", fontWeight: 600, fontSize: 20 }}>
               <Trophy size={22} strokeWidth={1.5} /> {winner}
             </div>
-            <div className="label" style={{ marginTop: 6 }}>Winner! 🎉</div>
+            <div className="label" style={{ marginTop: 6 }}>Winner</div>
           </div>
         )}
       </div>

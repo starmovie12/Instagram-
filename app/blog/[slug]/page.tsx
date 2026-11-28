@@ -30,7 +30,7 @@ export default async function BlogPostPage({ params }: Props) {
   return (
     <>
       <main className="container" style={{ padding: "24px 24px 48px", maxWidth: 780 }}>
-        <p className="label intro-rise" style={{ color: "var(--gold-ink)" }}>Blog</p>
+        <p className="label intro-rise">Blog</p>
         <h1 className="intro-rise" style={{ fontSize: "var(--t-h2)", marginTop: 16, ["--dl" as string]: "100ms" }}>
           {post.title}
         </h1>

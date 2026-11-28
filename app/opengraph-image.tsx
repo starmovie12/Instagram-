@@ -37,7 +37,7 @@ export default function OgImage() {
           <path d="M12 17V14.5C12 13.12 13.12 12 14.5 12H17M27 12H29.5C30.88 12 32 13.12 32 14.5V17M32 27V29.5C32 30.88 30.88 32 29.5 32H27M17 32H14.5C13.12 32 12 30.88 12 29.5V27" stroke={T.white} strokeWidth="2.2" strokeLinecap="round" />
           <path d="M22 16.5V26M22 26L18 22M22 26L26 22" stroke={T.white} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <div style={{ display: "flex", marginTop: 40, fontWeight: 700, letterSpacing: -1 }}>
+        <div style={{ display: "flex", marginTop: 40, fontWeight: 600, letterSpacing: -1 }}>
           Download anything from Instagram
         </div>
         <div style={{ display: "flex", marginTop: 16, fontSize: 40, color: T["text-brand"] }}>

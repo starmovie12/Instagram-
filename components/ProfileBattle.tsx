@@ -49,11 +49,11 @@ function Avatar({ f, winner }: { f: Fighter; winner: boolean }) {
           </span>
         )}
       </div>
-      <div style={{ marginTop: 8, fontWeight: 700, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 4, minWidth: 0 }}>
+      <div style={{ marginTop: 8, fontWeight: 600, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 4, minWidth: 0 }}>
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>@{f.feed.username}</span>
         {f.feed.isVerified && <BadgeCheck size={14} strokeWidth={1.5} style={{ color: "var(--gold-ink)", flexShrink: 0 }} />}
       </div>
-      <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: winner ? "var(--gold-ink)" : "var(--ink-2)", marginTop: 4 }}>
+      <div className="mono" style={{ fontSize: 22, fontWeight: 600, color: winner ? "var(--gold-ink)" : "var(--ink-2)", marginTop: 4 }}>
         {f.score}
       </div>
       <div className="mono" style={{ fontSize: 10, color: "var(--ink-3)" }}>battle score</div>
@@ -109,7 +109,7 @@ export default function ProfileBattle() {
               placeholder="first username" aria-label="First username"
               autoCapitalize="none" autoCorrect="off" spellCheck={false} style={inputStyle} />
           </div>
-          <span className="label" style={{ color: "var(--gold-ink)", flexShrink: 0 }}>VS</span>
+          <span className="label" style={{ flexShrink: 0 }}>VS</span>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 200px" }}>
             <AtSign size={16} strokeWidth={1.5} style={{ color: "var(--ink-3)", flexShrink: 0 }} />
             <input value={b} onChange={(e) => setB(e.target.value)} onKeyDown={(e) => e.key === "Enter" && go()}
@@ -139,8 +139,8 @@ export default function ProfileBattle() {
           </div>
 
           <div style={{ textAlign: "center", margin: "12px 0 20px" }}>
-            <span className="label" style={{ color: "var(--gold-ink)" }}>
-              🏆 @{winner?.feed.username} wins the battle
+            <span className="label">
+              @{winner?.feed.username} wins the battle
             </span>
           </div>
 
@@ -164,7 +164,7 @@ export default function ProfileBattle() {
 
           <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 16, lineHeight: 1.6 }}>
             Battle score = engagement (biggest weight) + audience size + follower balance + recent activity,
-            computed from public data on each profile&apos;s recent posts. For fun — not a verdict on anyone&apos;s worth. 😄
+            computed from public data on each profile&apos;s recent posts. For fun — not a verdict on anyone&apos;s worth.
           </p>
         </div>
       )}

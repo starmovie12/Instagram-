@@ -128,9 +128,7 @@ export async function grab(opts: { input: string; platform?: PlatformId; mode?: 
         const r = await postJson("/api/twitter", { url }, opts.signal);
         if (r.res.ok && !(r.json as Record<string, unknown> | null)?.error) payload = r.json;
       } else if (platform !== "instagram") {
-        const r = await postJson("/api/og-extract", { url }, opts.signal);
-        if (r.res.ok && !(r.json as Record<string, unknown> | null)?.error) payload = r.json;
-      } else {
+        // og-extract only serves Pinterest / Threads / TikTok / Facebook pages — never Instagram (it answers 400)
         const r = await postJson("/api/og-extract", { url }, opts.signal);
         if (r.res.ok && !(r.json as Record<string, unknown> | null)?.error) payload = r.json;
       }

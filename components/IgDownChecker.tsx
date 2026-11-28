@@ -48,7 +48,7 @@ export default function IgDownChecker() {
         ) : status?.up ? (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
             <span className="medallion" style={{ color: "var(--ok)" }}><CheckCircle2 size={26} strokeWidth={1.5} /></span>
-            <b style={{ fontSize: 22 }}>Instagram is <span style={{ color: "var(--ok)" }}>UP</span> ✅</b>
+            <b style={{ fontSize: 22 }}>Instagram is <span style={{ color: "var(--ok)" }}>up</span></b>
             <p style={{ color: "var(--ink-2)", fontSize: "var(--t-small)", maxWidth: "46ch" }}>
               Instagram&apos;s servers answered in <b className="mono">{status.latencyMs} ms</b>.
               If the app isn&apos;t working for you, it&apos;s likely your connection, an app-level glitch
@@ -58,7 +58,7 @@ export default function IgDownChecker() {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
             <span className="medallion" style={{ color: "var(--err)" }}><ServerCrash size={26} strokeWidth={1.5} /></span>
-            <b style={{ fontSize: 22 }}>Instagram looks <span style={{ color: "var(--err)" }}>DOWN</span> 🚨</b>
+            <b style={{ fontSize: 22 }}>Instagram looks <span style={{ color: "var(--err)" }}>down</span></b>
             <p style={{ color: "var(--ink-2)", fontSize: "var(--t-small)", maxWidth: "46ch" }}>
               Instagram&apos;s servers didn&apos;t respond to our probe — it&apos;s not just you.
               Outages usually resolve within an hour; there&apos;s nothing to fix on your side.

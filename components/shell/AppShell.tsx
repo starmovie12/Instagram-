@@ -7,7 +7,6 @@ import BackBar from "./BackBar";
 import OfflinePill from "./OfflinePill";
 import { navDepth } from "./nav-depth";
 import { useKeyboardOpen, useQuickReturn } from "./useQuickReturn";
-import AuroraBackdrop from "@/components/motion/AuroraBackdrop";
 import Toaster from "@/components/ui/Toaster";
 import { migrateOnce } from "@/lib/storage";
 import { useGoChords } from "@/lib/shortcuts";
@@ -18,7 +17,6 @@ const FREE_PREFIXES = ["/admin", "/offline", "/s/"];
 /** Long scrolling tab screens get Quick Return (Home is short and stays sticky — PRD §5). */
 const QUICK_RETURN = ["/tools", "/history"];
 /** Aurora backdrop only on Home + Tools (PRD §3.1.2, M10). */
-const AURORA = ["/", "/tools"];
 
 export type ShellKind = "tab" | "detail" | "free";
 export function shellKindFor(path: string): ShellKind {
@@ -79,7 +77,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <>
         {skip}
-        {AURORA.includes(path) && <AuroraBackdrop />}
         <GlobalHeader hidden={quick} />
         <div className="shell-grid">{main}</div>
         <ShellNav path={path} hidden={quick || keyboard} />
