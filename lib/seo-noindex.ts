@@ -1,7 +1,8 @@
 /**
  * Routes the owner keeps out of Google's index (served with `X-Robots-Tag: noindex, nofollow` from
- * next.config.ts). One list for the header and the sitemap, so a noindexed URL is never submitted
- * in sitemap.xml (Search Console reports that as "Submitted URL marked noindex").
+ * next.config.ts). The sitemap still lists them (migration rule 3 keeps every sitemap entry), which
+ * Search Console reports as "Submitted URL marked noindex" — the owner picks one of the two fixes in
+ * MIGRATION_NOTES.md §3.10b; `isNoindex` is ready for the sitemap filter.
  */
 export const NOINDEX_PATHS = [
   "/ai/:path*",

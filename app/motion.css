@@ -12,6 +12,9 @@
 /* Tool input bar; while a request runs the border shows the brand ring (a live state, so it may loop). */
 @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 .bar { position: relative; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-base); }
+/* The bar is the focus indicator for its field (same pattern as the paste box and tools search). */
+.bar:focus-within { border-color: var(--border-strong); }
+.bar input { outline: 0; }
 .bar.loading { border-color: transparent; }
 .bar.loading::before {
   content: ""; position: absolute; inset: -1.5px; z-index: -1; border-radius: inherit;

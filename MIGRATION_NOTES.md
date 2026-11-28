@@ -615,3 +615,70 @@ list (`isNoindex` is ready in `lib/seo-noindex.ts`, which both the header and th
 | CI | `.github/workflows/ci.yml`: typecheck → lint → unit tests → gates → build → budgets → route-inventory diff → Playwright (traces uploaded on failure). Lighthouse (`lighthouserc.json`) runs after it as an advisory job. |
 | Stress | `stress/*.k6.js` for local / preview runs only (API perimeter burst, page load). |
 | Docs | README rewritten for the current app (structure, design system, scripts, CI); CHANGELOG entry for this release. |
+
+### 3.10d Review passes
+
+- **Web Interface Guidelines** (Vercel, fetched fresh): Home, paste box, tools hub, app pages,
+  downloader, result panel and shell checked rule by rule. One defect: `input:focus { outline: none }`
+  in `globals.css` beat the global `:focus-visible` ring, so inputs inside the shared `.bar` tool box
+  had no visible focus. Fixed. The `.bar` now marks focus with its border, which passes 3:1 in
+  both themes; other inputs get the standard ring. Checked in a browser on three tool pages.
+  Intentional deviation: headings and buttons use sentence case, not Title Case (design direction).
+- **Core Web Vitals (lab, Playwright, Pixel 7, 4× CPU):** LCP 0.67–2.15 s, CLS 0.000, TBT 137–187 ms on
+  `/`, `/tools`, `/instagram-downloader`, `/how-to-download`, `/reels-downloader`, `/blog`. The
+  Lighthouse CLI could not run in this sandbox. CI runs it as an advisory job.
+
+## Phase 4 — Report
+
+### Route inventory (rule 3)
+
+`node scripts/route-inventory.mjs --diff docs/migration/routes-before.json routes-after.json` →
+**OK: zero routes, metadata, JSON-LD or sitemap entries lost** (131 routes, 135 crawled pages,
+121 sitemap URLs). There are 3 reviewed exceptions, listed in `docs/migration/route-diff-allowlist.json`:
+
+- Home's FAQPage moved to `/how-to-download` and to every app page.
+- `/history` dropped its FAQ JSON-LD. The page is noindex and is now a tab screen.
+
+### First-load JS (kB, from the build logs)
+
+| Route | Before | After |
+|---|---|---|
+| Shared by all | 102 | 102 |
+| `/` | 154 | **142** |
+| `/reels-downloader` | 141 | 149 |
+| `/facebook-downloader` | 134 | 149 |
+| `/history` | 133 | 137 |
+| `/blog`, `/blog/[slug]` | 131 | **106 / 107** |
+| `/tools` (new) | — | 152 |
+| `/instagram-downloader` (new) | — | 149 |
+| Average over the 120 routes present in both builds | 129.0 | **116.7** |
+| Largest route | 154 | 152 |
+
+App pages grew because they now carry the full downloader engine (one engine serves all
+7 apps). All routes are inside the CI budget.
+
+### Gates at hand-off
+
+`npm run typecheck` 0 errors · `npm run lint` 0 errors / 0 warnings · `npm test` 141/141 ·
+the three policy gates (colours, CSS, source) OK · `npm run build` 0 warnings ·
+`npm run budgets` OK · route diff OK · `npm run e2e` 38/38 (mobile + desktop).
+
+### Vercel settings
+
+| Variable | Needed? | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | **Yes** | The real `https://` domain. Placeholders are ignored (falls back to the production Vercel URL), but canonical URLs should name the real domain. |
+| `IP_HASH_SECRET` | Recommended | HMAC key for rate-limit subjects (see 3.8). |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | Recommended | Shared rate-limit and ban store across instances; without them each instance keeps its own memory store. Also powers short links. |
+| `INSTAGRAM_SESSION_ID`, `COBALT_INSTANCE`, `COBALT_API_KEY`, `FALLBACK_API_*` | Optional | Extra extraction engines. Instagram works without them, and they raise the success rate. |
+| `EXTRA_DOWNLOAD_HOSTS` | Optional | Extra CDN hosts the download proxy may fetch. |
+| `GEMINI_API_KEY` | For AI tools | Unchanged. |
+
+Functions: `extract`, `profile`, `ai`, `transcribe` declare `maxDuration = 60`. That needs a plan that
+allows 60 s functions (otherwise Vercel caps them at the plan limit). No env var was renamed.
+`NEXT_PUBLIC_APP_VERSION` is set by `next.config.ts` from `package.json`, so it needs no setting.
+
+### Owner decisions still open
+
+1. Noindex routes that are still in the sitemap. Pick option (a) or (b) in §3.10b.
+2. CSP is report-only. Switch it to enforce once the reports in `/api/csp-report` are clean for a week.
