@@ -9,7 +9,7 @@
         "http://localhost:3300/instagram-downloader",
         "http://localhost:3300/how-to-download"
       ],
-      "numberOfRuns": 1
+      "numberOfRuns": 3
     },
     "assert": {
       "assertions": {
