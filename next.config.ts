@@ -21,6 +21,8 @@ const CSP_REPORT_ONLY = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
+  // Vercel's comment toolbar frames vercel.live on preview deployments only; without this every preview visit files a report.
+  ...(process.env.VERCEL_ENV === "preview" ? ["frame-src 'self' https://vercel.live"] : []),
   "report-uri /api/csp-report",
   "report-to csp-endpoint",
 ].join("; ");

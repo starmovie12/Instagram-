@@ -75,9 +75,13 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx --yes @lhci/cli@0.14.0 autorun
+      - name: Lighthouse findings
+        if: always()
+        run: node scripts/lh-summary.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lighthouse
           path: .lighthouseci
+          include-hidden-files: true # .lighthouseci starts with a dot
           retention-days: 7

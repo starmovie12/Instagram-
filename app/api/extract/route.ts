@@ -134,15 +134,18 @@ function toUnifiedPayload(
       ? "video"
       : "image";
 
+  // Fallback engines don't know the author and say "<platform>_creator"; showing that as a real @handle misleads.
+  const username = ui.username === `${platform}_creator` ? "" : ui.username || "";
   return {
     ...ui,
+    username,
     id: ui.shortcode || `${platform}_${Date.now()}`,
     platform,
     url: originalUrl,
     type,
     author: {
-      username: ui.username || `${platform}_creator`,
-      fullName: fullName || ui.username || "",
+      username,
+      fullName: fullName || username,
       avatar: avatar || ui.thumbnail || null,
     },
     media,

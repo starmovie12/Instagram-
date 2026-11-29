@@ -669,6 +669,30 @@ plus accurate claims on HowTo, ads, motion, states and e2e scope.
 - detail pages have a back bar, not the full header (PRD shell model);
 - motion durations in older tool stylesheets.
 
+### 3.10f Live check on the Vercel preview
+
+The PR's preview deployment was reachable from the sandbox, so the live paths were tested
+there. These are the first checks against the real Instagram and CDN, not mocks.
+
+| Check | Result |
+|---|---|
+| `/api/health` | ok. `sharedSecurityStore: false`, because Upstash isn't set on Vercel yet (see Vercel settings). |
+| Instagram profile (`@instagram`, `@natgeo`), feed | Blocked by Instagram most of the time. One `@instagram` lookup succeeded, then the next failed. This is datacenter-IP blocking, which is why a Session ID or Cobalt is needed. |
+| `/api/extract` on a public post (`/p/BsOGulcndj-/`) | **200 in 7 s**, served by a fallback engine (SnapSave CDN `d.rapidcdn.app`) |
+| `/api/download` of that media | **200**, a real 584×584 JPEG. With `Range: bytes=0-99` → **206** and `Content-Range`, so the byte-range fix works end to end. |
+| Console on `/` and `/instagram-downloader` (Pixel 7) | One report-only CSP error for `vercel.live` (Vercel's preview toolbar) and Next's "preloaded CSS not used" warnings |
+
+Fixed from this:
+
+- Fallback engines don't know the author and name it `instagram_creator` / `facebook_creator`. The result card and History showed that as a real @handle. The route now blanks the placeholder; the card falls back to the post title, and filenames use the platform name.
+- SnapSave's CDN sends `application/octet-stream`, which `nosniff` turns into a type iOS won't play as video. The proxy now names the type from the file extension when upstream sends a generic one.
+- The CSP allows `frame-src https://vercel.live` on preview deployments only, so previews stop filing reports.
+- Lighthouse CI: the report folder is hidden (`.lighthouseci`) and wasn't uploaded. Now `include-hidden-files: true`, and a findings step (`scripts/lh-summary.mjs`) prints every audit below 0.9 into the job log.
+
+**Lighthouse on CI** (first run): accessibility, SEO and CLS passed their hard thresholds;
+best-practices was 0.75 on all 4 pages (advisory). The findings step names the audits on the
+next run. The likely cause is the site-wide ad script against the report-only CSP.
+
 ## Phase 4 — Report
 
 ### Route inventory (rule 3)

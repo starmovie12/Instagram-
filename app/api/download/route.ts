@@ -20,6 +20,7 @@ export const maxDuration = 60;
 const ALLOWED_HOST_RE =
   /(^|\.)(cdninstagram\.com|fbcdn\.net|ytimg\.com|pinimg\.com|twimg\.com|tiktokcdn(-[a-z0-9]+)?\.com|rapidcdn\.app)$/;
 const ALLOWED_EXACT_HOSTS = new Set(["img.youtube.com"]);
+const TYPE_BY_EXT: Record<string, string> = { mp4: "video/mp4", m4a: "audio/mp4", mp3: "audio/mpeg", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic" };
 const MAX_REDIRECTS = 4;
 
 function extraHosts(): string[] {
@@ -126,13 +127,17 @@ async function handleGET(req: NextRequest) {
     );
   }
 
-  const contentType = upstream.headers.get("content-type") ?? "application/octet-stream";
+  const upstreamType = upstream.headers.get("content-type") ?? "application/octet-stream";
   const ext =
-    contentType.includes("video") ? "mp4" :
-    contentType.includes("audio") ? "m4a" :
-    contentType.includes("png") ? "png" : "jpg";
+    upstreamType.includes("video") ? "mp4" :
+    upstreamType.includes("audio") ? "m4a" :
+    upstreamType.includes("png") ? "png" : "jpg";
   let filename = safeFilename(requestedName, `instagrab-${Date.now()}.${ext}`);
   if (!/\.(mp4|m4a|mp3|jpe?g|png|webp|heic)$/i.test(filename)) filename += `.${ext}`;
+  // Some CDNs (SnapSave's rapidcdn) send application/octet-stream; with nosniff, iOS won't play that as video.
+  const contentType = /^(application\/octet-stream|binary\/octet-stream)?$/i.test(upstreamType.split(";")[0].trim())
+    ? TYPE_BY_EXT[filename.split(".").pop()!.toLowerCase()] ?? upstreamType
+    : upstreamType;
 
   const passRange = (name: string) => (upstream.headers.get(name) ? { [name]: upstream.headers.get(name)! } : {});
   return new NextResponse(upstream.body, {
