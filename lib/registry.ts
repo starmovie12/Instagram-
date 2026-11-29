@@ -773,3 +773,10 @@ export function titleForPath(path: string): string | undefined {
   const plat = PLATFORMS.find((pl) => pl.route === p);
   return plat ? `${plat.name} Downloader` : undefined;
 }
+
+/** Tool of the day (PRD §9.1 #5): the same featured tool for everyone during a UTC day. Picked on the
+ *  server (app/tools revalidates hourly), so it is in the first HTML instead of appearing after hydration. */
+export function toolOfTheDay(now = new Date()): ToolItem | undefined {
+  const pool = visibleTools.filter((t) => t.featured);
+  return pool[Math.floor(now.getTime() / 86_400_000) % pool.length];
+}

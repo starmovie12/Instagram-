@@ -508,7 +508,7 @@ export default function PlatformDownloader({
       </div>
 
       {/* Result pane (sticky on desktop) */}
-      <div ref={outRef} className="pdw__out" aria-label={t("ws.result")}>
+      <div ref={outRef} className="pdw__out">
         {phase === "idle" && !embedded && (
           <div className="pdw-idle">
             <p className="pdw-idle__title">{t("ws.hintTitle")}</p>

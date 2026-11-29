@@ -45,7 +45,7 @@ function recentSnapshot(): ToolItem[] {
   return recentCache.list;
 }
 
-export default function ToolsScreen() {
+export default function ToolsScreen({ todHref }: { todHref?: string }) {
   const { t } = useI18n();
   const router = useRouter();
   const path = usePathname();
@@ -107,7 +107,7 @@ export default function ToolsScreen() {
   return (
     <main className="ts">
       <div className="ts__head">
-        <h1 className="ts__title">{t("tools.title")} <span className="ts__count" aria-label={t("tools.count", { n: TOOL_COUNT })}>{TOOL_COUNT}</span></h1>
+        <h1 className="ts__title">{t("tools.title")} <span className="ts__count"><span aria-hidden="true">{TOOL_COUNT}</span><span className="sr-only">{t("tools.count", { n: TOOL_COUNT })}</span></span></h1>
         <div className="ts__search">
           <Search size={20} strokeWidth={2} aria-hidden="true" />
           <input
@@ -147,7 +147,7 @@ export default function ToolsScreen() {
         </section>
       )}
 
-      {!searching && <div className="ts__sec"><ToolOfTheDay /></div>}
+      {!searching && <div className="ts__sec"><ToolOfTheDay href={todHref} /></div>}
 
       {showApps && (
         <section aria-labelledby="ts-apps" className="ts__sec">

@@ -689,9 +689,24 @@ Fixed from this:
 - The CSP allows `frame-src https://vercel.live` on preview deployments only, so previews stop filing reports.
 - Lighthouse CI: the report folder is hidden (`.lighthouseci`) and wasn't uploaded. Now `include-hidden-files: true`, and a findings step (`scripts/lh-summary.mjs`) prints every audit below 0.9 into the job log.
 
-**Lighthouse on CI** (first run): accessibility, SEO and CLS passed their hard thresholds;
-best-practices was 0.75 on all 4 pages (advisory). The findings step names the audits on the
-next run. The likely cause is the site-wide ad script against the report-only CSP.
+**Lighthouse on CI** (run on `2035f09`, simulated mid-range phone):
+
+| Page | Perf | A11y | Best practices | SEO |
+|---|---|---|---|---|
+| `/tools` | 90 (LCP 3.6 s) | 100 | 75 | 100 |
+| `/instagram-downloader` | 96 | 96 | 75 | 100 |
+| `/how-to-download` | 96 | 100 | 75 | 100 |
+
+Home's TBT was 320 ms.
+
+- **Best practices 75 everywhere** comes from the owner's ad script: third-party cookies,
+  Issues-panel entries and console errors. Not changed.
+- **A11y 96:** `aria-label` on a role-less `div` (`pdw__out`) is prohibited ARIA. Removed; the
+  result keeps its own labelled `<article>`. The "94 tools" count on `/tools` had the same
+  problem on a `span`; it now uses visually hidden text, so screen readers say "94 tools".
+- **`/tools` LCP 3.6 s:** the largest element is the tool of the day, which rendered only after
+  hydration. The server now picks it (`toolOfTheDay()`, by UTC day, with a test) and `/tools`
+  revalidates hourly, so it is in the first HTML.
 
 ## Phase 4 — Report
 

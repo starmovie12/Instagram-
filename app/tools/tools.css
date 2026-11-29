@@ -89,7 +89,6 @@
   border-radius: var(--radius-card); background: var(--bg-surface); border: 1px solid var(--border-default); box-shadow: var(--shadow-card);
   color: var(--text-primary); text-decoration: none;
 }
-.tod--skel { border-style: dashed; box-shadow: none; }
 .tod__body { flex: 1; min-width: 0; }
 .tod__label { display: block; font: 500 13px/18px var(--font-stack); color: var(--text-secondary); }
 .tod__name { display: block; font: 600 16px/24px var(--font-stack); }

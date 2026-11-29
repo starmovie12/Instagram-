@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ToolsScreen from "@/components/ToolsScreen";
-import { TOOL_COUNT } from "@/lib/registry";
+import { TOOL_COUNT, toolOfTheDay } from "@/lib/registry";
 import "./tools.css";
 
 export const metadata: Metadata = {
@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tools" },
 };
 
+/** The tool of the day changes at UTC midnight; the page is rebuilt within the hour after. */
+export const revalidate = 3600;
+
 export default function Page() {
-  return <ToolsScreen />;
+  return <ToolsScreen todHref={toolOfTheDay()?.href} />;
 }
