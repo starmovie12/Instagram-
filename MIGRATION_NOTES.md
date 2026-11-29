@@ -689,7 +689,19 @@ Fixed from this:
 - The CSP allows `frame-src https://vercel.live` on preview deployments only, so previews stop filing reports.
 - Lighthouse CI: the report folder is hidden (`.lighthouseci`) and wasn't uploaded. Now `include-hidden-files: true`, and a findings step (`scripts/lh-summary.mjs`) prints every audit below 0.9 into the job log.
 
-**Lighthouse on CI** (run on `2035f09`, simulated mid-range phone):
+**Lighthouse on CI, final** (`9a5977b`, median of 3 runs per page, simulated mid-range phone):
+
+| Page | Perf | A11y | Best practices | SEO | LCP |
+|---|---|---|---|---|---|
+| `/` | 95 | 100 | 75 | 100 | 2.8 s |
+| `/tools` | 95 | 100 | 75 | 100 | 2.8 s |
+| `/instagram-downloader` | 96 | 100 | 75 | 100 | 2.8 s |
+| `/how-to-download` | 96 | 100 | 75 | 100 | 2.8 s |
+
+Best practices 75 is the ad script, explained below. Single runs had swung Home's TBT between
+320 ms and 1,120 ms, so CI now takes the median of 3.
+
+**Lighthouse on CI, first findings** (run on `2035f09`):
 
 | Page | Perf | A11y | Best practices | SEO |
 |---|---|---|---|---|
