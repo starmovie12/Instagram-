@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Upload, Scissors, Download, AlertTriangle } from "lucide-react";
+import { Scissors, Download, AlertTriangle } from "lucide-react";
 
 function fmtT(s: number) {
   return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -118,10 +118,10 @@ export default function VideoTrimmer() {
               </div>
               <input type="range" min={0} max={duration} step={0.1} value={start}
                 onChange={(e) => setStart(Math.min(Number(e.target.value), end - 0.5))}
-                aria-label="Clip start" style={{ width: "100%", accentColor: "#A67C35" }} />
+                aria-label="Clip start" style={{ width: "100%", accentColor: "var(--gold-ink)" }} />
               <input type="range" min={0} max={duration} step={0.1} value={end}
                 onChange={(e) => setEnd(Math.max(Number(e.target.value), start + 0.5))}
-                aria-label="Clip end" style={{ width: "100%", accentColor: "#A67C35" }} />
+                aria-label="Clip end" style={{ width: "100%", accentColor: "var(--gold-ink)" }} />
               <button className="btn btn-molten" onClick={trim} disabled={recording} style={{ height: 50, justifyContent: "center" }}>
                 <Scissors size={16} strokeWidth={1.5} />
                 {recording ? `Recording clip… ${progress}%` : "Trim this range"}
@@ -141,7 +141,7 @@ export default function VideoTrimmer() {
 
           {outUrl && (
             <div className="card intro-rise" style={{ padding: 18, borderColor: "var(--gold-300)" }}>
-              <span className="label" style={{ color: "var(--gold-ink)", display: "block", marginBottom: 10 }}>Your clip ✂️</span>
+              <span className="label" style={{ display: "block", marginBottom: 10 }}>Your clip</span>
               <video src={outUrl} controls playsInline style={{ width: "100%", maxHeight: 320, borderRadius: 14 }} />
               <a className="btn btn-molten" href={outUrl} download="instagrab-clip.webm" style={{ marginTop: 12 }}>
                 <Download size={16} strokeWidth={1.5} /> Download clip (WebM)

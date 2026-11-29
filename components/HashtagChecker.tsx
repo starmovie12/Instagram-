@@ -4,7 +4,7 @@ import { ShieldCheck, ShieldAlert, Copy, Check } from "lucide-react";
 import { isBannedHashtag } from "@/lib/banned-hashtags";
 
 function parseTags(input: string): string[] {
-  const raw = input.match(/#?[\p{L}\p{N}_]+/gu) ?? [];
+  const raw = input.match(/#?[\p{L}\p{M}\p{N}_]+/gu) ?? [];
   const seen = new Set<string>();
   const out: string[] = [];
   for (const r of raw) {

@@ -22,7 +22,7 @@ export default function RatioChecker() {
     const ratio = f / g;
     const likeRatio = l > 0 ? (l / f) * 100 : null;
     return { ratio, verdict: verdictFor(ratio), likeRatio };
-  }, [followers, following, avgLikes]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [followers, following, avgLikes]);  
 
   const inputStyle: React.CSSProperties = {
     width: "100%", background: "var(--surface)", border: "1px solid var(--line)",
@@ -46,7 +46,7 @@ export default function RatioChecker() {
       {result && (
         <div className="card intro-rise" style={{ padding: 24 }}>
           <div style={{ textAlign: "center", paddingBottom: 18 }}>
-            <div className="mono" style={{ fontSize: 48, fontWeight: 700, color: result.verdict.tone === "ok" ? "var(--ok)" : "var(--warn)", display: "inline-flex", alignItems: "center", gap: 10 }}>
+            <div className="mono" style={{ fontSize: 48, fontWeight: 600, color: result.verdict.tone === "ok" ? "var(--ok)" : "var(--warn)", display: "inline-flex", alignItems: "center", gap: 10 }}>
               <Scale size={36} strokeWidth={1.5} /> {result.ratio.toFixed(2)}×
             </div>
             <div className="label" style={{ marginTop: 4 }}>Follower-to-following ratio · {result.verdict.label}</div>

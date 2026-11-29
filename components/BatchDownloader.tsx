@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, Loader2, Check, X, ListChecks } from "lucide-react";
 import type { ExtractResult } from "@/lib/extract-ui";
 import { dl } from "@/lib/media";
+import { takeBatchPrefill } from "@/lib/storage";
 
 const URL_RE = /instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv|stories)\/[\w-]+/gi;
 const MAX = 20;
@@ -13,6 +14,17 @@ export default function BatchDownloader() {
   const [text, setText] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
   const [running, setRunning] = useState(false);
+
+  // Home / quick-action se 2+ Instagram links pre-fill (PRD §7.6.7). Handoff ek-baar-padho.
+  useEffect(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("src") !== "home") return;
+      const urls = takeBatchPrefill()?.join("\n") || sp.get("url") || "";
+      if (urls) setText(urls);
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+    } catch { /* ignore */ }
+  }, []);
 
   function parse(): string[] {
     const found = text.match(URL_RE) ?? [];
@@ -27,19 +39,28 @@ export default function BatchDownloader() {
     setRows(init);
     for (let i = 0; i < urls.length; i++) {
       setRows((r) => r.map((row, j) => (j === i ? { ...row, status: "loading" } : row)));
-      try {
-        const res = await fetch("/api/extract", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: urls[i] }),
-        });
-        const json = await res.json().catch(() => null);
-        if (!res.ok || json?.error) {
+      // Server allows ~10 extracts a minute: on 429 wait for Retry-After and retry the same link (max 3 waits).
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          const res = await fetch("/api/extract", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: urls[i] }),
+          });
+          if (res.status === 429 && attempt < 3) {
+            const wait = Math.min(Math.max(Number(res.headers.get("Retry-After")) || 30, 1), 90);
+            await new Promise((done) => setTimeout(done, wait * 1000));
+            continue;
+          }
+          const json = await res.json().catch(() => null);
+          if (!res.ok || json?.error) {
+            setRows((r) => r.map((row, j) => (j === i ? { ...row, status: "error" } : row)));
+          } else {
+            setRows((r) => r.map((row, j) => (j === i ? { ...row, status: "done", data: json.data } : row)));
+          }
+        } catch {
           setRows((r) => r.map((row, j) => (j === i ? { ...row, status: "error" } : row)));
-        } else {
-          setRows((r) => r.map((row, j) => (j === i ? { ...row, status: "done", data: json.data } : row)));
         }
-      } catch {
-        setRows((r) => r.map((row, j) => (j === i ? { ...row, status: "error" } : row)));
+        break;
       }
     }
     setRunning(false);

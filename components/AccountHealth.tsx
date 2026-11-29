@@ -4,6 +4,7 @@ import { AtSign, HeartPulse, AlertTriangle, BadgeCheck, Copy, Check } from "luci
 import AdFrame from "./AdFrame";
 import { fmt, dl, type ProfileFeed } from "@/lib/media";
 import { useI18n } from "@/lib/i18n";
+import { hashtagsIn } from "@/lib/hashtags";
 
 function avg(ns: number[]) { return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0; }
 
@@ -39,7 +40,7 @@ function analyze(d: ProfileFeed): { total: number; grade: string; pillars: Pilla
 
   // 4 — Profile craft (25)
   const capLen = avg(posts.map((p) => p.caption.length));
-  const tags = avg(posts.map((p) => (p.caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).length));
+  const tags = avg(posts.map((p) => hashtagsIn(p.caption).length));
   const craft = Math.round(Math.min(25,
     (d.biography ? 8 : 0) +
     (capLen >= 60 ? 8 : capLen >= 20 ? 4 : 0) +
@@ -136,7 +137,7 @@ export default function AccountHealth() {
             </div>
 
             <div style={{ textAlign: "center", padding: "8px 0 20px" }}>
-              <div className="mono" style={{ fontSize: 56, fontWeight: 700, color }}>{report.grade}</div>
+              <div className="mono" style={{ fontSize: 56, fontWeight: 600, color }}>{report.grade}</div>
               <div className="label" style={{ marginTop: 4 }}>Account health · {report.total}/100</div>
             </div>
 
@@ -156,7 +157,7 @@ export default function AccountHealth() {
 
             <button className={`btn btn-secondary gold ${copied ? "tick" : ""}`} onClick={share} style={{ fontSize: 13, marginTop: 20 }}>
               {copied ? <Check size={14} strokeWidth={2} className="coin-in" /> : <Copy size={14} strokeWidth={1.5} />}
-              {copied ? "Copied — share it!" : "Copy report to share"}
+              {copied ? "Copied — share it" : "Copy report to share"}
             </button>
 
             <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 16, lineHeight: 1.6 }}>

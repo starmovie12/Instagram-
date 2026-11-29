@@ -133,7 +133,7 @@ export default function ReelToMp3() {
 
       {phase === "done" && mp3Url && (
         <div className="card intro-rise" style={{ padding: 20, borderColor: "var(--gold-300)" }}>
-          <span className="label" style={{ color: "var(--gold-ink)", display: "block", marginBottom: 12 }}>True MP3, ready 🎵</span>
+          <span className="label" style={{ display: "block", marginBottom: 12 }}>True MP3, ready</span>
           <audio controls src={mp3Url} style={{ width: "100%", marginBottom: 14 }} />
           <a className="btn btn-molten" href={mp3Url} download={`${name}.mp3`}>
             <Download size={16} strokeWidth={1.5} /> Download MP3 (192 kbps)

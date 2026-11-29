@@ -99,7 +99,7 @@ export default function AltTextTool() {
       {result && (
         <div className="card intro-rise" style={{ padding: 20 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <span className="label" style={{ color: "var(--gold-ink)" }}>3 alt text options</span>
+            <span className="label">3 alt text options</span>
             <button className={`btn btn-secondary gold ${copied ? "tick" : ""}`} onClick={copy} style={{ fontSize: 13 }}>
               {copied ? <Check size={14} strokeWidth={2} className="coin-in" /> : <Copy size={14} strokeWidth={1.5} />}
               {copied ? "Copied" : "Copy all"}

@@ -6,7 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint . --max-warnings 0",
+    "test": "tsx --test lib/*.test.ts",
+    "tokens": "tsx scripts/gen-tokens.ts",
+    "contrast": "tsx scripts/contrast-audit.ts",
+    "icons": "tsx scripts/gen-icons.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm test && node scripts/check-colors.mjs && node scripts/check-css.mjs && node scripts/check-source.mjs",
+    "e2e": "playwright test",
+    "budgets": "node scripts/check-budgets.mjs build.log"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
@@ -17,13 +25,19 @@
     "next": "^15.3.4",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.63.0",
     "@types/node": "^22.15.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.20",
+    "tsx": "^4.23.15",
     "typescript": "^5.8.3"
   }
 }

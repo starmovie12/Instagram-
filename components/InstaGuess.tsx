@@ -155,9 +155,9 @@ export default function InstaGuess() {
   return (
     <div style={{ width: "100%", maxWidth: 460, margin: "0 auto", display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span className="label" style={{ color: "var(--gold-ink)" }}>Today&apos;s mystery DP</span>
+        <span className="label">Today&apos;s mystery DP</span>
         <span className="chip" style={{ gap: 6, borderColor: streak > 0 ? "var(--gold-400)" : undefined }}>
-          <Flame size={13} strokeWidth={1.5} style={{ color: streak > 0 ? "var(--molten)" : "var(--ink-3)" }} />
+          <Flame size={13} strokeWidth={1.5} style={{ color: streak > 0 ? "var(--color-primary)" : "var(--ink-3)" }} />
           <b>{streak}</b> day streak
         </span>
       </div>
@@ -175,9 +175,9 @@ export default function InstaGuess() {
         </div>
         {done && (
           <div className="intro-rise" style={{ textAlign: "center", marginTop: 12 }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 15, fontWeight: 700, color: correct ? "var(--gold-ink)" : "var(--err)" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 15, fontWeight: 600, color: correct ? "var(--gold-ink)" : "var(--err)" }}>
               {correct ? <Check size={16} strokeWidth={2.5} /> : <X size={16} strokeWidth={2.5} />}
-              {correct ? "Sahi! 🎉" : "Oops!"}
+              {correct ? "Sahi jawab" : "Galat jawab"}
             </span>
             <p style={{ marginTop: 4, color: "var(--ink-2)", fontSize: 14 }}>It was <b>{answer.name}</b> (@{answer.handle})</p>
           </div>
@@ -206,10 +206,10 @@ export default function InstaGuess() {
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
           <button className={`btn btn-secondary gold ${shared ? "tick" : ""}`} onClick={share} style={{ fontSize: 13 }}>
             {shared ? <Check size={14} strokeWidth={2} className="coin-in" /> : <Share2 size={14} strokeWidth={1.5} />}
-            {shared ? "Copied!" : "Share result"}
+            {shared ? "Copied" : "Share result"}
           </button>
           <span className="mono" style={{ fontSize: 12, color: "var(--ink-3)", alignSelf: "center" }}>
-            {solvedToday ? "Kal nayi photo aayegi — streak banao! 🔥" : ""}
+            {solvedToday ? "Kal nayi photo aayegi — streak banaye rakho" : ""}
           </span>
         </div>
       )}

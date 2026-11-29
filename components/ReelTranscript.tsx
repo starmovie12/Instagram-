@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link2, Mic, Copy, Check, AlertTriangle, Repeat2, Sparkles } from "lucide-react";
 
 type Mode = "transcript" | "remix";
-const LANGS: [string, string][] = [["english", "English"], ["hinglish", "Hinglish 🇮🇳"], ["hindi", "हिन्दी"]];
+const LANGS: [string, string][] = [["english", "English"], ["hinglish", "Hinglish"], ["hindi", "हिन्दी"]];
 
 function CopyBtn({ text }: { text: string }) {
   const [ok, setOk] = useState(false);
@@ -107,7 +107,7 @@ export default function ReelTranscript({ mode }: { mode: Mode }) {
       {transcript && (
         <div className="card intro-rise" style={{ padding: 20 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <span className="label" style={{ color: "var(--gold-ink)", display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <span className="label" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               <Mic size={13} strokeWidth={1.5} /> Full transcript
             </span>
             <CopyBtn text={transcript} />
@@ -120,7 +120,7 @@ export default function ReelTranscript({ mode }: { mode: Mode }) {
 
       {mode === "remix" && transcript && (
         <div className="card intro-rise" style={{ padding: 20, borderColor: "var(--gold-300)" }}>
-          <span className="label" style={{ color: "var(--gold-ink)", display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
+          <span className="label" style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
             <Repeat2 size={13} strokeWidth={1.5} /> Step 2 — remix it for your niche
           </span>
           <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 12 }}>
@@ -147,7 +147,7 @@ export default function ReelTranscript({ mode }: { mode: Mode }) {
       {remix && (
         <div className="card intro-rise" style={{ padding: 20 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <span className="label" style={{ color: "var(--gold-ink)" }}>Your remixed package</span>
+            <span className="label">Your remixed package</span>
             <CopyBtn text={remix} />
           </div>
           <div className="well" style={{ padding: 18, whiteSpace: "pre-wrap", fontSize: "var(--t-small)", color: "var(--ink-2)", lineHeight: 1.7, maxHeight: 460, overflowY: "auto" }}>

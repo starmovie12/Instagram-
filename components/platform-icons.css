@@ -1,0 +1,17 @@
+/* Platform tile (PlatformIcons.tsx) — brand logos keep their own colours; chrome uses tokens.
+   Hover is a label-opacity change only; press is a small scale-down (unslop motion rules). */
+.pf-tile {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-width: 48px; min-height: 48px; padding: 2px; margin: 0; border: 0; background: none; color: inherit; font: inherit;
+  text-decoration: none; border-radius: var(--radius-tile); -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform 120ms var(--ease-decelerate);
+}
+.pf-tile[data-interactive="true"] { cursor: pointer; }
+.pf-tile__label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
+.pf-tile:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
+.pf-tile[data-interactive="true"]:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .pf-tile[data-interactive="true"]:hover .pf-tile__label { color: var(--text-primary); }
+}
+@media (prefers-reduced-motion: reduce) { .pf-tile { transition: none; } .pf-tile[data-interactive="true"]:active { transform: none; } }
+@media (forced-colors: active) { .pf-tile:focus-visible { outline: 3px solid Highlight; } }

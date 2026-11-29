@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { sessionFromCookies } from "@/lib/ig-session";
+import { withGuard, type GuardContext } from "@/lib/security/guard";
 import {
   extractProfile,
   extractProfileFeed,
@@ -12,6 +15,7 @@ import { IG_CONFIG } from "@/lib/instagram-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 function clientIp(req: NextRequest): string {
   return (
@@ -35,7 +39,14 @@ function statusFor(code: string): number {
   }
 }
 
-export async function POST(req: NextRequest) {
+type ProfileRequest = {
+  type: string;
+  username: string;
+  highlightId: string;
+  sessionId: string | null;
+};
+
+async function handle(req: NextRequest, r: ProfileRequest) {
   const ip = clientIp(req);
   if (isRateLimited(ip, IG_CONFIG.rateLimitPerMinute)) {
     return NextResponse.json(
@@ -43,36 +54,25 @@ export async function POST(req: NextRequest) {
       { status: 429 }
     );
   }
-
-  let type = "";
-  let username = "";
-  let highlightId = "";
-  try {
-    const body = await req.json();
-    type = String(body?.type ?? "");
-    username = String(body?.username ?? "");
-    highlightId = String(body?.highlightId ?? "");
-  } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
-  }
+  const { type, username, highlightId, sessionId } = r;
 
   try {
     switch (type) {
       case "dp": {
-        const profile = await extractProfile(username);
+        const profile = await extractProfile(username, { sessionId });
         return NextResponse.json(profile);
       }
       case "feed": {
-        return NextResponse.json(await extractProfileFeed(username));
+        return NextResponse.json(await extractProfileFeed(username, { sessionId }));
       }
       case "stories": {
-        return NextResponse.json(await extractStories(username));
+        return NextResponse.json(await extractStories(username, { sessionId }));
       }
       case "highlights": {
-        return NextResponse.json(await extractHighlights(username));
+        return NextResponse.json(await extractHighlights(username, { sessionId }));
       }
       case "highlight-items": {
-        return NextResponse.json({ items: await extractHighlightItems(highlightId) });
+        return NextResponse.json({ items: await extractHighlightItems(highlightId, { sessionId }) });
       }
       default:
         return NextResponse.json({ error: "Unknown request type." }, { status: 400 });
@@ -81,10 +81,41 @@ export async function POST(req: NextRequest) {
     if (err instanceof ExtractError) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: statusFor(err.code) });
     }
-    console.error("profile route failed:", err);
+    console.error(JSON.stringify({ level: "error", route: "/api/profile", error: (err as Error)?.name ?? "Error" }));
     return NextResponse.json(
       { error: "Something went wrong on our side. Please try again." },
       { status: 500 }
     );
   }
 }
+
+/** GET /api/profile?username=xyz  (purana GoldenBar flow pehle GET try karta hai) → DP/profile */
+async function handleGET(req: NextRequest) {
+  const username = req.nextUrl.searchParams.get("username") ?? "";
+  return handle(req, { type: "dp", username, highlightId: "", sessionId: sessionFromCookies(req.cookies) });
+}
+
+/** PRD §21.1 step 6 — bounded fields; unknown keys are dropped (≈15 tools call this route). */
+const BodySchema = z.object({
+  type: z.enum(["dp", "feed", "stories", "highlights", "highlight-items", ""]).optional(),
+  username: z.string().max(64).optional(),
+  highlightId: z.string().max(40).regex(/^[0-9]*$/).optional(),
+  sessionId: z.string().max(512).regex(/^[A-Za-z0-9%._:-]*$/).optional(),
+});
+
+async function handlePOST(req: NextRequest, ctx: GuardContext) {
+  const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    await ctx.signal("VALIDATION_FAIL");
+    return NextResponse.json({ error: "Invalid request.", code: "INVALID_URL" }, { status: 400 });
+  }
+  const username = parsed.data.username ?? "";
+  // Purana GoldenBar sirf { username } bhejta hai (type nahi) — usse DP maano.
+  const type = parsed.data.type || (username ? "dp" : "");
+  // Session ID: HttpOnly cookie from Settings (body still accepted); never logged, stored or echoed
+  return handle(req, { type, username, highlightId: parsed.data.highlightId ?? "", sessionId: parsed.data.sessionId || sessionFromCookies(req.cookies) });
+}
+
+/* PRD §21.1 perimeter: origin · ban · tarpit · rate limit · headers · structured log */
+export const GET = withGuard("/api/profile", { profile: "extract", methods: ["GET", "POST"] }, handleGET);
+export const POST = withGuard("/api/profile", { profile: "extract", methods: ["GET", "POST"] }, handlePOST);

@@ -108,14 +108,14 @@ export default function StoryFeed() {
             {u.state === "ok" && <span className="mono" style={{ fontSize: 11 }}>· {u.items.length} stories</span>}
           </span>
           {u.state === "ok" && (
-            <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 6, WebkitMaskImage: "linear-gradient(90deg,#000 94%,transparent)" }}>
+            <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 6, WebkitMaskImage: "linear-gradient(90deg,var(--black) 94%,transparent)" }}>
               {u.items.map((item, i) => (
                 <div key={i} style={{ flexShrink: 0, width: 150 }}>
                   <div style={{ borderRadius: 12, overflow: "hidden", border: "1px solid var(--line)", aspectRatio: "9/16", background: "var(--surface-2)" }}>
                     {item.type === "video"
                       ? <video src={dl(item.url, "preview")} poster={item.thumbnail ? dl(item.thumbnail, "thumb") : undefined} controls playsInline preload="none" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                       : /* eslint-disable-next-line @next/next/no-img-element */
-                        <img src={dl(item.url, "photo")} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+                        <img src={dl(item.url, "photo")} alt="Story photo" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
                   </div>
                   <a href={dl(item.qualities?.[0]?.url ?? item.url, `instagrab-${u.username}-story-${i + 1}.${item.type === "video" ? "mp4" : "jpg"}`)} download
                     className="btn btn-secondary" style={{ fontSize: 12, marginTop: 8, width: "100%", justifyContent: "center" }}>

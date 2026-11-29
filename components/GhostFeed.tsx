@@ -18,10 +18,10 @@ function loadList(): string[] {
 function saveList(l: string[]) { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch {} }
 
 function ghostLabel(days: number): { text: string; color: string; icon: "zap" | "clock" | "ghost" } {
-  if (days <= 2) return { text: "Active 🔥", color: "var(--gold-ink)", icon: "zap" };
+  if (days <= 2) return { text: "Active", color: "var(--gold-ink)", icon: "zap" };
   if (days <= 7) return { text: "Slowing down", color: "var(--ink-2)", icon: "clock" };
-  if (days <= 21) return { text: "Going quiet 👀", color: "var(--warn)", icon: "clock" };
-  return { text: "Ghosting 👻", color: "var(--err)", icon: "ghost" };
+  if (days <= 21) return { text: "Going quiet", color: "var(--warn)", icon: "clock" };
+  return { text: "Ghosting", color: "var(--err)", icon: "ghost" };
 }
 
 export default function GhostFeed() {
@@ -118,7 +118,7 @@ export default function GhostFeed() {
               </div>
             </div>
             {lab && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 700, color: lab.color, flexShrink: 0 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 600, color: lab.color, flexShrink: 0 }}>
                 {lab.icon === "zap" ? <Zap size={14} strokeWidth={2} /> : lab.icon === "ghost" ? <Ghost size={14} strokeWidth={2} /> : <Clock size={14} strokeWidth={2} />}
                 {lab.text}
               </span>

@@ -1,10 +1,11 @@
+import LegalFoot from "@/components/LegalFoot";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
 import AdBanner300 from "@/components/AdBanner300";
 import { BLOG_POSTS, getPost } from "@/lib/blog-posts";
+import JsonLd from "@/components/JsonLd";
+import { blogPostingJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost(slug);
   if (!post) return {};
   return {
-    title: `${post.title} | InstaGrab`,
+    title: `${post.title}`,
     description: post.description,
     alternates: { canonical: `/blog/${post.slug}` },
   };
@@ -30,9 +31,10 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <>
-      <Nav />
-      <main className="container" style={{ padding: "80px 24px 96px", maxWidth: 780 }}>
-        <p className="label intro-rise" style={{ color: "var(--gold-ink)" }}>Blog</p>
+      <JsonLd data={blogPostingJsonLd(post)} />
+      <JsonLd data={breadcrumbJsonLd([["Home", "/"], ["Blog", "/blog"], [post.title, `/blog/${post.slug}`]])} />
+      <main className="container" style={{ padding: "24px 24px 48px", maxWidth: 780 }}>
+        <p className="label intro-rise">Blog</p>
         <h1 className="intro-rise" style={{ fontSize: "var(--t-h2)", marginTop: 16, ["--dl" as string]: "100ms" }}>
           {post.title}
         </h1>
@@ -65,7 +67,7 @@ export default async function BlogPostPage({ params }: Props) {
           </p>
         </div>
       </main>
-      <Footer />
+      <LegalFoot />
     </>
   );
 }

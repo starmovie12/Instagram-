@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Copy, Check } from "lucide-react";
+import { hashtagsIn } from "@/lib/hashtags";
 
 type Mode = { id: string; label: string; limit: number; hint: string };
 const MODES: Mode[] = [
@@ -22,7 +23,7 @@ export default function CharCounter() {
     const chars = [...text].length; // count code points, not UTF-16 units — emoji-safe
     const words = (text.trim().match(/\S+/g) ?? []).length;
     const lines = text ? text.split("\n").length : 0;
-    const hashtags = (text.match(/#[\p{L}\p{N}_]+/gu) ?? []).length;
+    const hashtags = hashtagsIn(text).length;
     const mentions = (text.match(/@[\w.]+/g) ?? []).length;
     return { chars, words, lines, hashtags, mentions };
   }, [text]);
@@ -61,7 +62,7 @@ export default function CharCounter() {
       </div>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-        <span className="mono" style={{ fontSize: 14, fontWeight: 700, color: over ? "var(--err)" : "var(--ink)" }}>
+        <span className="mono" style={{ fontSize: 14, fontWeight: 600, color: over ? "var(--err)" : "var(--ink)" }}>
           {stats.chars.toLocaleString()} / {m.limit.toLocaleString()}
           {over
             ? ` — ${(stats.chars - m.limit).toLocaleString()} over the limit`
@@ -83,7 +84,7 @@ export default function CharCounter() {
           ["Mentions", stats.mentions],
         ] as [string, number][]).map(([k, v]) => (
           <div key={k} className="well" style={{ padding: 14, textAlign: "center" }}>
-            <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: k === "Hashtags" && v > 30 ? "var(--err)" : undefined }}>{v}</div>
+            <div className="mono" style={{ fontSize: 20, fontWeight: 600, color: k === "Hashtags" && v > 30 ? "var(--err)" : undefined }}>{v}</div>
             <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>{k}{k === "Hashtags" ? " (max 30)" : ""}</div>
           </div>
         ))}
@@ -93,7 +94,7 @@ export default function CharCounter() {
         <p className="mono" style={{ fontSize: 12, color: stats.chars > FOLD ? "var(--warn)" : "var(--ok)", lineHeight: 1.6 }}>
           {stats.chars > FOLD
             ? `Heads-up: only the first ~${FOLD} characters show before “… more”. Your fold line is: “${[...text].slice(0, FOLD).join("").split("\n")[0].slice(-60)}”`
-            : "Your whole caption fits above the “… more” fold. 👌"}
+            : "Your whole caption fits above the “… more” fold"}
         </p>
       )}
       <p className="mono" style={{ fontSize: 12, color: "var(--ink-3)", lineHeight: 1.6 }}>{m.hint}</p>

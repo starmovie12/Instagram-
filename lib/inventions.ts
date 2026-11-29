@@ -5,6 +5,7 @@
  */
 import type { ProfileFeedResult } from "./instagram-extractor";
 import type { AiLanguage } from "./ai";
+import { hashtagsIn } from "@/lib/hashtags";
 
 const LANG_LINE: Record<AiLanguage, string> = {
   english: "Write in natural English.",
@@ -31,7 +32,7 @@ export function profileFacts(d: ProfileFeedResult): {
   const nightPosts = hours.filter((h) => h >= 21 || h < 5).length;
   const nightScore = hours.length ? nightPosts / hours.length : 0;
   const avgCapLen = avg(list.map((p) => p.caption.length));
-  const avgTags = avg(list.map((p) => (p.caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).length));
+  const avgTags = avg(list.map((p) => hashtagsIn(p.caption).length));
   const captionStyle = avgCapLen > 150 ? "long storyteller" : avgCapLen > 40 ? "medium" : "short & punchy";
 
   const summary = [

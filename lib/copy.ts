@@ -11,10 +11,12 @@ import {
   BookMarked,
   LayoutGrid,
   ImageDown,
-  Download,
-  ShieldCheck,
 } from "lucide-react";
-import type { Tool } from "@/components/ToolCard";
+export type Badge = "Signature" | "New" | "Hot" | "World-first";
+export type Tool = {
+  href: string; title: string; desc: string;
+  Icon: React.ElementType; signature?: boolean; badge?: Badge;
+};
 
 /** Focused core groups for Homepage and Footer SEO authority */
 export const TOOL_GROUPS: { heading: string; tools: Tool[] }[] = [

@@ -1,4 +1,3 @@
-import Reveal from "./Reveal";
 
 const STEPS = [
   { n: "01", t: "Paste the link", d: "Any public reel, post, carousel or story URL." },
@@ -10,11 +9,11 @@ export default function HowItWorks() {
   return (
     <section id="how-it-works" className="section">
       <div className="container">
-        <Reveal>
+        <div>
           <span className="label">How it works</span>
           <h2 style={{ marginTop: 12, marginBottom: 48 }}>Three steps, no account.</h2>
-        </Reveal>
-        <Reveal>
+        </div>
+        <div>
           <div className="drawline" style={{ height: 1, background: "var(--line-strong)", marginBottom: 32 }} />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 32 }}>
             {STEPS.map(s => (
@@ -25,7 +24,7 @@ export default function HowItWorks() {
               </div>
             ))}
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

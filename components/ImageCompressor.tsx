@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Upload, Download, Shrink } from "lucide-react";
+import { Upload, Shrink } from "lucide-react";
 
 function fmtBytes(n: number): string {
   if (n >= 1048576) return (n / 1048576).toFixed(2) + " MB";
@@ -87,7 +87,7 @@ export default function ImageCompressor() {
             </div>
             <input type="range" min={30} max={95} step={5} value={quality * 100}
               onChange={(e) => setQuality(Number(e.target.value) / 100)}
-              aria-label="Compression quality" style={{ width: "100%", accentColor: "var(--gold-ink, #A67C35)" }} />
+              aria-label="Compression quality" style={{ width: "100%", accentColor: "var(--gold-ink)" }} />
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 12, marginTop: 16 }}>
               {([
                 ["Original", fmtBytes(origSize), undefined],
@@ -95,7 +95,7 @@ export default function ImageCompressor() {
                 ["Saved", `${saved}%`, saved > 0 ? "var(--ok)" : undefined],
               ] as [string, string, string | undefined][]).map(([k, v, color]) => (
                 <div key={k} className="well" style={{ padding: 14, textAlign: "center" }}>
-                  <div className="mono" style={{ fontSize: 18, fontWeight: 700, color }}>{v}</div>
+                  <div className="mono" style={{ fontSize: 18, fontWeight: 600, color }}>{v}</div>
                   <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>{k}</div>
                 </div>
               ))}

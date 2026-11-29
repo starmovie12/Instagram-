@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AtSign, Sparkles, AlertTriangle, Copy, Check, Heart, Users } from "lucide-react";
 import { dl } from "@/lib/media";
 
-const LANGS: [string, string][] = [["hinglish", "Hinglish 🇮🇳"], ["hindi", "हिन्दी"], ["english", "English"]];
+const LANGS: [string, string][] = [["hinglish", "Hinglish"], ["hindi", "हिन्दी"], ["english", "English"]];
 
 type Result = {
   mode: "single" | "compatibility";
@@ -58,7 +58,7 @@ export default function KundliTool() {
           <Sparkles size={13} strokeWidth={1.5} /> Solo Kundli
         </button>
         <button className="chip" onClick={() => setCouple(true)} style={{ cursor: "pointer", borderColor: couple ? "var(--gold-400)" : undefined, color: couple ? "var(--gold-ink)" : undefined, fontWeight: couple ? 600 : 400 }}>
-          <Heart size={13} strokeWidth={1.5} /> Compatibility 💞
+          <Heart size={13} strokeWidth={1.5} /> Compatibility
         </button>
       </div>
 
@@ -101,7 +101,7 @@ export default function KundliTool() {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 16 }}>
             {[result.a, result.b].filter(Boolean).map((u, i) => (
               <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                {i === 1 && <Heart size={18} strokeWidth={1.5} style={{ color: "var(--molten)" }} />}
+                {i === 1 && <Heart size={18} strokeWidth={1.5} style={{ color: "var(--color-primary)" }} />}
                 <span style={{ width: 40, height: 40, borderRadius: "50%", overflow: "hidden", border: "2px solid var(--gold-300)", background: "var(--surface-2)" }}>
                   {u!.profilePicHd && /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={dl(u!.profilePicHd, "avatar")} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
@@ -113,13 +113,13 @@ export default function KundliTool() {
           <div className="well" style={{ padding: 20, whiteSpace: "pre-wrap", fontSize: 15, color: "var(--ink)", lineHeight: 1.8 }}>{result.text}</div>
           <button className={`btn btn-secondary gold ${copied ? "tick" : ""}`} onClick={copy} style={{ fontSize: 13, marginTop: 16 }}>
             {copied ? <Check size={14} strokeWidth={2} className="coin-in" /> : <Copy size={14} strokeWidth={1.5} />}
-            {copied ? "Copied — share karo!" : "Copy to share"}
+            {copied ? "Copied — share karo" : "Copy to share"}
           </button>
         </div>
       )}
 
       <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", lineHeight: 1.6, display: "flex", gap: 6, alignItems: "center" }}>
-        <Users size={12} strokeWidth={1.5} /> Sirf masti ke liye 😄 — public accounts par, AI se bana, kisi jyotish ki salah nahi.
+        <Users size={12} strokeWidth={1.5} /> Sirf masti ke liye — public accounts par, AI se bana, kisi jyotish ki salah nahi.
       </p>
 
       <style jsx>{`

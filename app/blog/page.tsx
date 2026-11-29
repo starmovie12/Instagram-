@@ -1,12 +1,10 @@
+import LegalFoot from "@/components/LegalFoot";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
-import Reveal from "@/components/Reveal";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 
 export const metadata: Metadata = {
-  title: "Blog — Instagram Growth, Reels & Hashtag Guides | InstaGrab",
+  title: "Blog — Instagram Growth, Reels & Hashtag Guides",
   description:
     "Practical guides on Instagram reels, hashtags, captions, and content strategy for creators and social media managers.",
   alternates: { canonical: "/blog" },
@@ -15,8 +13,7 @@ export const metadata: Metadata = {
 export default function BlogPage() {
   return (
     <>
-      <Nav />
-      <main className="container" style={{ padding: "80px 24px 96px", maxWidth: 780 }}>
+      <main className="container" style={{ padding: "24px 24px 48px", maxWidth: 780 }}>
         <p className="label intro-rise" style={{ color: "var(--gold-ink)" }}>Blog</p>
         <h1 className="intro-rise" style={{ fontSize: "var(--t-h2)", marginTop: 16, ["--dl" as string]: "100ms" }}>
           Notes for <em className="gilded">creators</em>.
@@ -25,8 +22,8 @@ export default function BlogPage() {
           Practical, no-fluff guides on reels, hashtags, captions and content strategy.
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 48 }}>
-          {BLOG_POSTS.map((post, i) => (
-            <Reveal key={post.slug} index={i}>
+          {BLOG_POSTS.map((post) => (
+            <div key={post.slug}>
               <Link href={`/blog/${post.slug}`} className="card" style={{
                 display: "block", padding: 24, textDecoration: "none", color: "inherit",
               }}>
@@ -39,11 +36,11 @@ export default function BlogPage() {
                   Read the guide →
                 </span>
               </Link>
-            </Reveal>
+            </div>
           ))}
         </div>
       </main>
-      <Footer />
+      <LegalFoot />
     </>
   );
 }

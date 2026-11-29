@@ -4,6 +4,7 @@ import { AtSign, Activity, AlertTriangle, BadgeCheck, CheckCircle2, AlertCircle,
 import AdFrame from "./AdFrame";
 import { fmt, dl, type ProfileFeed } from "@/lib/media";
 import { useI18n } from "@/lib/i18n";
+import { hashtagsIn } from "@/lib/hashtags";
 
 type Mode = "engagement" | "audit";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -29,7 +30,7 @@ function compute(d: ProfileFeed): Metrics {
   const comments = posts.map((p) => p.comments);
   const avgLikes = avg(likes), avgComments = avg(comments);
   const erPct = d.followers > 0 ? ((avgLikes + avgComments) / d.followers) * 100 : 0;
-  const hashtags = posts.map((p) => (p.caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).length);
+  const hashtags = posts.map((p) => hashtagsIn(p.caption).length);
   const capLens = posts.map((p) => p.caption.length);
   const times = posts.map((p) => p.takenAt).filter(Boolean).map((t) => new Date(t * 1000));
   const bestHour = times.length ? mode(times.map((t) => t.getHours())) : null;
@@ -165,7 +166,7 @@ export default function ProfileStatsTool({ mode: toolMode }: { mode: Mode }) {
 
             {/* Headline engagement number */}
             <div style={{ textAlign: "center", padding: "12px 0 20px" }}>
-              <div className="mono" style={{ fontSize: 48, fontWeight: 700, color: verdict?.tone === "ok" ? "var(--ok)" : "var(--warn)" }}>
+              <div className="mono" style={{ fontSize: 48, fontWeight: 600, color: verdict?.tone === "ok" ? "var(--ok)" : "var(--warn)" }}>
                 {m.erPct.toFixed(2)}%
               </div>
               <div className="label" style={{ marginTop: 4 }}>Engagement rate · {verdict?.label}</div>
@@ -181,7 +182,7 @@ export default function ProfileStatsTool({ mode: toolMode }: { mode: Mode }) {
                 ...(toolMode === "engagement" && m.followers > 0 ? [["Likes / followers", `${((m.avgLikes / m.followers) * 100).toFixed(2)}%`] as [string, string]] : []),
               ].map(([k, v]) => (
                 <div key={k} className="well" style={{ padding: 14, textAlign: "center" }}>
-                  <div className="mono" style={{ fontSize: 20, fontWeight: 700 }}>{v}</div>
+                  <div className="mono" style={{ fontSize: 20, fontWeight: 600 }}>{v}</div>
                   <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>{k}</div>
                 </div>
               ))}

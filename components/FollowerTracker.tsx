@@ -33,14 +33,14 @@ function Chart({ points }: { points: Point[] }) {
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Follower growth chart">
       <defs>
         <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#D2AC64" stopOpacity=".35" />
-          <stop offset="100%" stopColor="#D2AC64" stopOpacity="0" />
+          <stop offset="0%" stopOpacity=".35" style={{ stopColor: "var(--color-primary)" }} />
+          <stop offset="100%" stopOpacity="0" style={{ stopColor: "var(--color-primary)" }} />
         </linearGradient>
       </defs>
       <path d={area} fill="url(#tg)" />
-      <path d={path} fill="none" stroke="#D2AC64" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={path} fill="none" style={{ stroke: "var(--color-primary)" }} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       {points.map((p, i) => (
-        <circle key={p.date} cx={x(i)} cy={y(p.followers)} r="3.5" fill="var(--surface, #fff)" stroke="#A67C35" strokeWidth="2" />
+        <circle key={p.date} cx={x(i)} cy={y(p.followers)} r="3.5" style={{ fill: "var(--bg-surface)", stroke: "var(--accent)" }} strokeWidth="2" />
       ))}
     </svg>
   );
@@ -172,11 +172,11 @@ export default function FollowerTracker() {
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 12, margin: "12px 0 20px" }}>
             <div className="well" style={{ padding: 14, textAlign: "center" }}>
-              <div className="mono" style={{ fontSize: 22, fontWeight: 700 }}>{fmt(last.followers)}</div>
+              <div className="mono" style={{ fontSize: 22, fontWeight: 600 }}>{fmt(last.followers)}</div>
               <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>Now</div>
             </div>
             <div className="well" style={{ padding: 14, textAlign: "center" }}>
-              <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: delta >= 0 ? "var(--ok)" : "var(--err)", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <div className="mono" style={{ fontSize: 22, fontWeight: 600, color: delta >= 0 ? "var(--ok)" : "var(--err)", display: "inline-flex", alignItems: "center", gap: 6 }}>
                 {delta >= 0 ? <TrendingUp size={18} strokeWidth={1.75} /> : <TrendingDown size={18} strokeWidth={1.75} />}
                 {delta >= 0 ? "+" : ""}{fmt(Math.abs(delta))}
               </div>
@@ -184,8 +184,8 @@ export default function FollowerTracker() {
             </div>
             {nextMilestone && (
               <div className="well" style={{ padding: 14, textAlign: "center" }}>
-                <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: "var(--gold-ink)" }}>{fmt(nextMilestone - last.followers)}</div>
-                <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>To {fmt(nextMilestone)} 🏆</div>
+                <div className="mono" style={{ fontSize: 22, fontWeight: 600, color: "var(--gold-ink)" }}>{fmt(nextMilestone - last.followers)}</div>
+                <div className="mono" style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 2 }}>To {fmt(nextMilestone)}</div>
               </div>
             )}
           </div>
@@ -194,7 +194,7 @@ export default function FollowerTracker() {
             <Chart points={points} />
           ) : (
             <p className="mono" style={{ fontSize: 12, color: "var(--ink-3)", textAlign: "center", padding: "24px 0" }}>
-              Come back tomorrow and log again — the growth chart appears from day 2. 📈
+              Come back tomorrow and log again — the growth chart appears from day 2.
             </p>
           )}
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
@@ -206,7 +206,7 @@ export default function FollowerTracker() {
 
       <p className="mono" style={{ fontSize: 11, color: "var(--ink-3)", lineHeight: 1.6 }}>
         History lives only in this browser (localStorage) — nothing is uploaded. One data point per day per account;
-        visit daily to build your chart. Track competitors too. 😉
+        visit daily to build your chart. Track competitors too.
       </p>
     </div>
   );

@@ -106,7 +106,7 @@ export default function GiveawayPicker() {
 
       {result && (
         <div className="card intro-rise" style={{ padding: 20 }}>
-          <span className="label" style={{ color: "var(--gold-ink)", display: "block", marginBottom: 14 }}>
+          <span className="label" style={{ display: "block", marginBottom: 14 }}>
             {result.comments?.length ?? 0} recent comments loaded · {pool.length} eligible after filters
           </span>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12 }}>
@@ -141,8 +141,8 @@ export default function GiveawayPicker() {
 
       {winners && (
         <div className="card intro-rise" style={{ padding: 24, borderColor: "var(--gold-300)" }}>
-          <span className="label" style={{ color: "var(--gold-ink)", display: "flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
-            <Trophy size={14} strokeWidth={1.5} /> {winners.length > 1 ? "Winners" : "Winner"} 🎉
+          <span className="label" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
+            <Trophy size={14} strokeWidth={1.5} /> {winners.length > 1 ? "Winners" : "Winner"}
           </span>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {winners.map((w, i) => (

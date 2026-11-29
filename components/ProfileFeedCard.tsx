@@ -53,7 +53,7 @@ export default function ProfileFeedCard({ data, showBulk = false }: { data: Prof
     <div className="card intro-rise" style={{ padding: 24, maxWidth: 920, margin: "0 auto", width: "100%", textAlign: "left" }}>
       {/* Profile header */}
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20, flexWrap: "wrap" }}>
-        <span style={{ width: 52, height: 52, borderRadius: "50%", overflow: "hidden", border: "1px solid var(--gold-300)", flexShrink: 0, background: "var(--surface-2)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>
+        <span style={{ width: 52, height: 52, borderRadius: "50%", overflow: "hidden", border: "1px solid var(--gold-300)", flexShrink: 0, background: "var(--surface-2)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 600 }}>
           {data.profilePicHd
             /* eslint-disable-next-line @next/next/no-img-element */
             ? <img src={dl(data.profilePicHd, "avatar")} alt={`@${data.username} profile`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -100,11 +100,11 @@ export default function ProfileFeedCard({ data, showBulk = false }: { data: Prof
                 <div style={{ position: "relative", aspectRatio: "1/1", background: "var(--surface-2)" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={dl(p.thumbnail, "post")} alt={p.caption ? p.caption.slice(0, 60) : `@${name} post`} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                  <span style={{ position: "absolute", top: 8, right: 8, color: "#fff", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.6))", display: "inline-flex" }}>
+                  <span style={{ position: "absolute", top: 8, right: 8, color: "var(--white)", filter: "drop-shadow(0 1px 2px rgb(var(--black-rgb) / .6))", display: "inline-flex" }}>
                     <PIcon size={16} strokeWidth={1.75} />
                   </span>
                   {p.isPinned && (
-                    <span style={{ position: "absolute", top: 8, left: 8, color: "var(--gold-200)", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.6))", display: "inline-flex" }} aria-label={t("pinned")}>
+                    <span style={{ position: "absolute", top: 8, left: 8, color: "var(--gold-200)", filter: "drop-shadow(0 1px 2px rgb(var(--black-rgb) / .6))", display: "inline-flex" }} aria-label={t("pinned")}>
                       <Pin size={14} strokeWidth={1.75} />
                     </span>
                   )}

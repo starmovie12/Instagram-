@@ -19,7 +19,7 @@ const DOC = `<!doctype html><html><head><meta charset="utf-8">
 export default function AdBanner300({ label = "Advertisement" }: { label?: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, margin: "8px auto", width: 300, maxWidth: "100%" }}>
-      <span className="mono" style={{ fontSize: 9, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--ink-3)" }}>{label}</span>
+      <span className="mono" style={{ fontSize: 12, color: "var(--text-secondary)" }}>{label}</span>
       <iframe
         title="Sponsored"
         srcDoc={DOC}

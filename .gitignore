@@ -27,3 +27,11 @@ next-env.d.ts
 
 # vercel
 .vercel
+
+# test / CI artefacts
+/test-results/
+/playwright-report/
+/.lighthouseci/
+build.log
+routes-after.json
+routes.json

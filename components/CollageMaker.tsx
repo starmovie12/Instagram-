@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Upload, Download, LayoutGrid, Trash2 } from "lucide-react";
+import { cssToken } from "@/lib/css-token";
 
 type Layout = { id: string; label: string; cells: [number, number, number, number][] }; // x,y,w,h in fractions
 const LAYOUTS: Layout[] = [
@@ -19,10 +20,10 @@ function drawCollage(canvas: HTMLCanvasElement, imgs: HTMLImageElement[], layout
   const ctx = canvas.getContext("2d")!;
   if (gold) {
     const g = ctx.createLinearGradient(0, 0, SIZE, SIZE);
-    g.addColorStop(0, "#EBD6A4"); g.addColorStop(0.5, "#D2AC64"); g.addColorStop(1, "#A67C35");
+    g.addColorStop(0, cssToken("--art-accent")); g.addColorStop(0.5, cssToken("--art-accent-2")); g.addColorStop(1, cssToken("--art-accent-3"));
     ctx.fillStyle = g;
   } else {
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = cssToken("--art-paper");
   }
   ctx.fillRect(0, 0, SIZE, SIZE);
 
@@ -100,11 +101,11 @@ export default function CollageMaker() {
         <div>
           <span className="label" style={{ display: "block", marginBottom: 8 }}>Border thickness: {gap}px</span>
           <input type="range" min={0} max={24} step={2} value={gap} onChange={(e) => setGap(Number(e.target.value))}
-            aria-label="Border thickness" style={{ width: "100%", accentColor: "#A67C35" }} />
+            aria-label="Border thickness" style={{ width: "100%", accentColor: "var(--gold-ink)" }} />
         </div>
         <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, color: "var(--ink-2)", cursor: "pointer" }}>
-          <input type="checkbox" checked={gold} onChange={(e) => setGold(e.target.checked)} style={{ accentColor: "#A67C35", width: 16, height: 16 }} />
-          Gold gradient borders ✨
+          <input type="checkbox" checked={gold} onChange={(e) => setGold(e.target.checked)} style={{ accentColor: "var(--gold-ink)", width: 16, height: 16 }} />
+          Gradient borders
         </label>
         <button className="btn btn-molten" onClick={download} disabled={!imgs.length} style={{ height: 50, justifyContent: "center" }}>
           <Download size={16} strokeWidth={1.5} /> Download collage

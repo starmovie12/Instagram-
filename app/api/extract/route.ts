@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { sessionFromCookies } from "@/lib/ig-session";
+import { platformById } from "@/lib/platforms";
+import { highlightIdOf } from "@/lib/detect";
+import { withGuard, type GuardContext } from "@/lib/security/guard";
+import { readTextCapped, safeFetch } from "@/lib/security/safeFetch";
 import {
   extract,
   extractStories,
   extractHighlightItems,
   ExtractError,
   parseInstagramUrl,
+  type RequestOptions,
 } from "@/lib/instagram-extractor";
+import { extractFacebookVideo, FbError } from "@/lib/facebook-extractor";
 import {
   coreToUi,
   storyItemsToUi,
@@ -16,10 +24,11 @@ import {
 } from "@/lib/extract-ui";
 import { isRateLimited } from "@/lib/rate-limit";
 import { getLiveConfig } from "@/lib/runtime-config";
+import { validateCobaltInstance } from "@/lib/safe-url";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const STORY_RE = /instagram\.com\/stories\/([\w.]+)(?:\/(\d+))?/i;
 
@@ -140,266 +149,45 @@ function toUnifiedPayload(
   };
 }
 
-/** 2. Public Fallback Resolvers for Instagram & Facebook (from instagrab-main) */
-async function fetchViaPublicFallback(
-  targetUrl: string,
-  shortcode: string,
-  platform: "instagram" | "facebook",
-  cobaltInstance?: string
-): Promise<UnifiedExtractResponse | null> {
-  // 2A. Try Instagram Embed HTML parser if platform is Instagram
-  if (platform === "instagram") {
-    try {
-      const embedRes = await fetch(
-        `https://www.instagram.com/p/${shortcode}/embed/captioned/`,
-        {
-          headers: {
-            "User-Agent":
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-          },
-          signal: AbortSignal.timeout(8000),
-        }
-      );
-      if (embedRes.ok) {
-        const html = await embedRes.text();
-        const videoMatches = [
-          ...html.matchAll(/"video_url":\s*"([^"]+)"/g),
-        ].map((m) => decodeEscaped(m[1]) || "");
-        const displayMatches = [
-          ...html.matchAll(/"display_url":\s*"([^"]+)"/g),
-        ].map((m) => decodeEscaped(m[1]) || "");
-
-        const userMatch = html.match(/class="UsernameText"[^>]*>([^<]+)</i);
-        const captionMatch = html.match(/class="Caption"[^>]*>([\s\S]*?)<\/div>/i);
-        const cleanCaption = captionMatch
-          ? captionMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
-          : "";
-
-        if (videoMatches[0] || displayMatches[0]) {
-          const isVid = Boolean(videoMatches[0]);
-          const mediaUrl = videoMatches[0] || displayMatches[0];
-          const thumb = displayMatches[0] || mediaUrl;
-          const slide: Slide = {
-            type: isVid ? "video" : "image",
-            url: mediaUrl,
-            thumbnail: thumb,
-            versions: [{ label: "HD", url: mediaUrl }],
-          };
-          const ui: ExtractResult = {
-            kind: isVid ? "reel" : "post",
-            shortcode,
-            username: userMatch?.[1]?.trim() || "instagram_user",
-            caption: cleanCaption,
-            hashtags: extractHashtags(cleanCaption),
-            mentions: extractMentions(cleanCaption),
-            thumbnail: thumb,
-            slides: [slide],
-          };
-          return toUnifiedPayload(ui, "instagram", targetUrl);
-        }
-      }
-    } catch {}
-  }
-
-  // 2B. Try Custom Cobalt Instance if provided
-  const cobaltUrl = (
-    cobaltInstance ||
-    process.env.COBALT_INSTANCE ||
-    ""
-  )
-    .trim()
-    .replace(/\/$/, "");
-
-  if (cobaltUrl) {
-    try {
-      const res = await fetch(`${cobaltUrl}/`, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ url: targetUrl }),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.url) {
-          const isVid = !data.url.includes(".jpg");
-          const slide: Slide = {
-            type: isVid ? "video" : "image",
-            url: data.url,
-            thumbnail: data.url,
-            versions: [{ label: "HD", url: data.url }],
-          };
-          return toUnifiedPayload(
-            {
-              kind: isVid ? "reel" : "post",
-              shortcode,
-              username: `${platform}_creator`,
-              caption: "",
-              hashtags: [],
-              mentions: [],
-              thumbnail: data.url,
-              slides: [slide],
-            },
-            platform,
-            targetUrl
-          );
-        }
-      }
-    } catch {}
-  }
-
-  return null;
-}
-
-/** 3. Native Facebook Video, Reel & Shortlink Extractor (from instagrab-main) */
-async function resolveFacebookShortlink(url: string): Promise<string> {
-  if (!/(?:fb\.watch|fb\.me|\/share\/[rv]?\/)/i.test(url)) return url;
-  try {
-    const res = await fetch(url, {
-      redirect: "manual",
-      headers: {
-        "User-Agent":
-          "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
-      },
-      signal: AbortSignal.timeout(6000),
-    });
-    const loc = res.headers.get("location");
-    if (loc) {
-      return loc.startsWith("http")
-        ? loc
-        : new URL(loc, "https://www.facebook.com").toString();
-    }
-  } catch {}
-  return url;
-}
-
+/** 3. Facebook video / reel / share-link — shared multi-engine extractor (lib/facebook-extractor.ts) */
 async function extractFacebook(
   rawUrl: string,
   cobaltInstance?: string
 ): Promise<UnifiedExtractResponse> {
-  const resolvedUrl = await resolveFacebookShortlink(rawUrl);
+  let fb;
   try {
-    if (platformOfHost(new URL(resolvedUrl).hostname) !== "facebook") {
-      throw new ExtractError("That doesn't look like a Facebook link.", "INVALID_URL");
-    }
+    fb = await extractFacebookVideo(rawUrl, cobaltInstance);
   } catch (e) {
-    if (e instanceof ExtractError) throw e;
-    throw new ExtractError("That doesn't look like a valid link.", "INVALID_URL");
-  }
-  const idMatch =
-    resolvedUrl.match(
-      /(?:videos|reel|watch|posts|photos|r|v)\/(?:[^\s/?#]+\/)?([0-9A-Za-z_-]+)/i
-    ) ||
-    resolvedUrl.match(/[?&](?:v|story_fbid|fbid)=([0-9A-Za-z_-]+)/i) ||
-    rawUrl.match(/fb\.watch\/([0-9A-Za-z_-]+)/i);
-
-  const id = idMatch?.[1] || `fb_${Date.now()}`;
-
-  const uas = [
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
-  ];
-
-  for (const ua of uas) {
-    try {
-      const res = await fetch(resolvedUrl, {
-        redirect: "follow",
-        headers: {
-          "User-Agent": ua,
-          Accept: "text/html,application/xhtml+xml",
-        },
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!res.ok) continue;
-      const html = await res.text();
-
-      const hdMatch =
-        html.match(/browser_native_hd_url["']?\s*:\s*["']([^"']+)["']/i) ||
-        html.match(/playable_url_quality_hd["']?\s*:\s*["']([^"']+)["']/i) ||
-        html.match(/hd_src_no_ratelimit["']?\s*:\s*["']([^"']+)["']/i) ||
-        html.match(/hd_src["']?\s*:\s*["']([^"']+)["']/i);
-
-      const sdMatch =
-        html.match(/browser_native_sd_url["']?\s*:\s*["']([^"']+)["']/i) ||
-        html.match(/playable_url["']?\s*:\s*["']([^"']+)["']/i) ||
-        html.match(/sd_src["']?\s*:\s*["']([^"']+)["']/i);
-
-      const ogVideo =
-        metaContent(html, "og:video:secure_url") ||
-        metaContent(html, "og:video") ||
-        metaContent(html, "og:video:url");
-
-      const hdUrl = decodeEscaped(hdMatch?.[1]);
-      const sdUrl = decodeEscaped(sdMatch?.[1]);
-      const videoUrl = hdUrl || sdUrl || decodeEscaped(ogVideo);
-
-      const thumb =
-        metaContent(html, "og:image") ||
-        metaContent(html, "twitter:image") ||
-        videoUrl ||
-        "";
-
-      const title =
-        metaContent(html, "og:title") ||
-        metaContent(html, "twitter:title") ||
-        "Facebook Media";
-      const caption =
-        metaContent(html, "og:description") ||
-        metaContent(html, "twitter:description") ||
-        title;
-
-      if (videoUrl || thumb) {
-        const isVideo = Boolean(videoUrl);
-        const versions = [];
-        if (hdUrl) versions.push({ label: "1080p HD", url: hdUrl });
-        if (sdUrl) versions.push({ label: "720p SD", url: sdUrl });
-        if (!versions.length && videoUrl) {
-          versions.push({ label: "HD", url: videoUrl });
-        }
-        if (!isVideo && thumb) {
-          versions.push({ label: "Original", url: thumb });
-        }
-
-        const slide: Slide = {
-          type: isVideo ? "video" : "image",
-          url: videoUrl || thumb,
-          thumbnail: thumb,
-          versions,
-        };
-
-        return toUnifiedPayload(
-          {
-            kind: isVideo ? "reel" : "post",
-            shortcode: id,
-            username: "facebook_video",
-            caption,
-            hashtags: extractHashtags(caption),
-            mentions: extractMentions(caption),
-            thumbnail: thumb,
-            slides: [slide],
-          },
-          "facebook",
-          resolvedUrl,
-          thumb,
-          title
-        );
-      }
-    } catch {}
+    if (e instanceof FbError) throw new ExtractError(e.message, e.code);
+    throw e;
   }
 
-  const fbFallback = await fetchViaPublicFallback(
-    resolvedUrl,
-    id,
+  const isVideo = fb.kind === "video";
+  const slide: Slide = {
+    type: isVideo ? "video" : "image",
+    url: fb.url,
+    thumbnail: fb.thumbnail || fb.url,
+    versions: fb.versions.map((v) => ({
+      label: v.label === "HD" ? "1080p HD" : v.label === "SD" ? "720p SD" : v.label,
+      url: v.url,
+    })),
+  };
+  const caption = fb.caption || fb.title || "";
+  return toUnifiedPayload(
+    {
+      kind: isVideo ? "reel" : "post",
+      shortcode: fb.id,
+      username: "facebook_video",
+      caption,
+      hashtags: extractHashtags(caption),
+      mentions: extractMentions(caption),
+      thumbnail: slide.thumbnail,
+      slides: [slide],
+    },
     "facebook",
-    cobaltInstance
-  );
-  if (fbFallback) return fbFallback;
-
-  throw new ExtractError(
-    "Unable to extract this Facebook link. Please make sure the video or reel is public.",
-    "NOT_FOUND"
+    fb.canonicalUrl,
+    fb.thumbnail,
+    fb.title || "Facebook Media"
   );
 }
 
@@ -511,16 +299,15 @@ async function extractOtherPlatform(
     }
   }
 
-  // Pinterest, Threads & TikTok via OpenGraph Bot Header
-  const res = await fetch(rawUrl, {
+  // Pinterest, Threads & TikTok via OpenGraph Bot Header. safeFetch: every redirect hop must stay on a
+  // supported platform and resolve to a public IP (an open redirect on a platform can't reach our network).
+  const res = await safeFetch(rawUrl, {
     headers: {
       "User-Agent":
         "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
       Accept: "text/html",
     },
-    redirect: "follow",
-    signal: AbortSignal.timeout(12000),
-  });
+  }, { allow: (u) => platformOfHost(u.hostname) !== null, timeoutMs: 12000 });
 
   if (!res.ok) {
     throw new ExtractError(
@@ -529,7 +316,7 @@ async function extractOtherPlatform(
     );
   }
 
-  const html = await res.text();
+  const html = await readTextCapped(res);
   let video =
     metaContent(html, "og:video") ||
     metaContent(html, "og:video:secure_url") ||
@@ -601,7 +388,8 @@ const HOST_MAP: Array<[RegExp, Platform]> = [
   [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"],
   [/(^|\.)(twitter\.com|x\.com)$/, "twitter"],
   [/(^|\.)tiktok\.com$/, "tiktok"],
-  [/(^|\.)(pinterest\.com|pin\.it)$/, "pinterest"],
+  [/(^|\.)pin\.it$/, "pinterest"],
+  [platformById("pinterest")!.hostPattern!, "pinterest"], // same country domains the client router accepts
   [/(^|\.)(threads\.net|threads\.com)$/, "threads"],
 ];
 
@@ -623,6 +411,10 @@ function normalizeInput(raw: string): { url: string; platform: Platform } | null
     const u = new URL(withScheme);
     if (u.protocol === "http:") u.protocol = "https:";
     const platform = platformOfHost(u.hostname);
+    // the extractor only parses www./bare hosts; m. links come from mobile browsers' share menus
+    if (platform === "instagram" && /^m\.instagram\.com$/i.test(u.hostname)) u.hostname = "www.instagram.com";
+    const highlight = platform === "instagram" && /^\/s\//.test(u.pathname) ? highlightIdOf(u) : null;
+    if (highlight) { u.pathname = `/stories/highlights/${highlight}/`; u.search = ""; } // app share link → permalink
     return platform ? { url: u.toString(), platform } : null;
   } catch {
     return null;
@@ -633,7 +425,7 @@ function errorJson(code: string, message: string, status: number) {
   return NextResponse.json({ error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-async function resolve(raw: string): Promise<UnifiedExtractResponse> {
+async function resolve(raw: string, opts: RequestOptions = {}): Promise<UnifiedExtractResponse> {
   const input = normalizeInput(raw);
   if (!input) {
     throw new ExtractError("Please paste a valid Instagram, Facebook, YouTube, X, TikTok, Pinterest or Threads link.", "INVALID_URL");
@@ -647,10 +439,10 @@ async function resolve(raw: string): Promise<UnifiedExtractResponse> {
         if (st[1].toLowerCase() === "highlights") {
           const id = input.url.match(/stories\/highlights\/(\d+)/i)?.[1];
           if (!id) throw new ExtractError("Invalid highlight link.", "INVALID_URL");
-          const items = await extractHighlightItems(id);
+          const items = await extractHighlightItems(id, opts);
           return toUnifiedPayload(storyItemsToUi(items, "instagram", id), "instagram", input.url);
         }
-        const { username, items } = await extractStories(st[1]);
+        const { username, items } = await extractStories(st[1], opts);
         const wanted = st[2] ? items.filter((i) => i.id === st[2]) : [];
         return toUnifiedPayload(
           storyItemsToUi(wanted.length ? wanted : items, username, st[2] || username),
@@ -659,41 +451,71 @@ async function resolve(raw: string): Promise<UnifiedExtractResponse> {
         );
       }
 
-      const core = await extract(input.url);
+      const core = await extract(input.url, opts);
       const canonical = parseInstagramUrl(input.url)?.canonicalUrl ?? input.url;
       return toUnifiedPayload(coreToUi(core), "instagram", canonical, null, core.fullName ?? "");
     }
     case "facebook":
-      return extractFacebook(input.url);
+      return extractFacebook(input.url, opts.cobaltInstance ?? undefined);
     default:
       return extractOtherPlatform(input.url, input.platform);
   }
 }
 
-export async function POST(req: NextRequest) {
+/** PRD §21.1 step 6 — strict body. `mode` is a bounded slug (older clients send their own mode names). */
+const BodySchema = z.strictObject({
+  url: z.string().min(1).max(2048),
+  mode: z.string().max(32).regex(/^[a-z0-9-]*$/i).optional(),
+  sessionId: z.string().max(512).regex(/^[A-Za-z0-9%._:-]*$/).optional(),
+  cobaltInstance: z.string().max(200).optional(),
+});
+
+/** Step 7 — links that try to point the server at itself or a private network. */
+function looksLikeSsrf(raw: string): boolean {
+  try {
+    const u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    const host = u.hostname.replace(/^\[|\]$/g, "");
+    return Boolean(u.username || u.password || (u.port && u.port !== "443" && u.port !== "80") || /^(localhost|.*\.local|.*\.internal)$/i.test(host) || /^[\d.]+$|:/.test(host));
+  } catch { return false; }
+}
+
+async function handlePOST(req: NextRequest, ctx: GuardContext) {
   const cfg = await getLiveConfig();
   if (isRateLimited("extract:" + clientIp(req), cfg.rateLimitPerMinute)) {
     return errorJson("RATE_LIMITED", "Too many requests — please wait a minute and try again.", 429);
   }
 
-  let url = "";
-  try {
-    const body = await req.json();
-    url = String(body?.url ?? "");
-  } catch {
-    return errorJson("INVALID_URL", "Invalid request body.", 400);
+  const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    await ctx.signal("VALIDATION_FAIL");
+    return errorJson("INVALID_URL", "Paste a valid link first.", 400);
   }
+  const { url, cobaltInstance: cobaltRaw } = parsed.data;
+  const sessionId = parsed.data.sessionId || sessionFromCookies(req.cookies); // Settings → HttpOnly cookie
   if (!url.trim()) return errorJson("INVALID_URL", "Paste a link first.", 400);
+  if (looksLikeSsrf(url.trim())) {
+    await ctx.signal("SSRF_ATTEMPT");
+    return errorJson("INVALID_URL", "Please paste a valid Instagram, Facebook, YouTube, X, TikTok, Pinterest or Threads link.", 400);
+  }
+
+  // Cobalt URL: SSRF-safe ya chupchap ignore (server default COBALT_INSTANCE chalega)
+  const cobaltInstance = cobaltRaw ? await validateCobaltInstance(cobaltRaw) : null;
 
   try {
-    const data = await resolve(url);
+    // Session ID: POST body or the HttpOnly Settings cookie (never the URL/query); never logged, stored or echoed.
+    const data = await resolve(url, { sessionId, cobaltInstance });
     return NextResponse.json({ data }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     if (err instanceof ExtractError) {
       const code = toUiErrorCode(err.code);
+      if (code === "INVALID_URL") await ctx.signal("VALIDATION_FAIL");
       return errorJson(code, err.message, statusForUiError(code));
     }
-    console.error("extract failed:", err);
+    // No URL / Session ID / error message in logs (PRD §21.1 step 10) — the guard logs status + traceId.
+    console.error(JSON.stringify({ level: "error", route: "/api/extract", error: (err as Error)?.name ?? "Error", traceId: ctx.traceId }));
     return errorJson("EXTRACTOR_DOWN", "Something went wrong on our side. Please try again in a moment.", 503);
   }
 }
+
+/* PRD §21.1 perimeter: origin · ban · tarpit · rate limit · headers · structured log */
+export const POST = withGuard("/api/extract", { profile: "extract", methods: ["POST"], errorShape: "object" }, handlePOST);

@@ -3,9 +3,9 @@ import { useI18n } from "@/lib/i18n";
 
 /**
  * Neon card ke sabse neeche wali strip (photo jaisi):
- *   ── (halki dandi)  [shield-lock]  No login · Public content only · Links are never stored  (halki dandi) ──
+ *   ── (halki dandi)  [shield-lock]  No login · Public content only · Links aren’t kept on our servers  (halki dandi) ──
  * Text i18n ke `trust` key se aata hai (" · " se split karke dots accent colour mein).
- * Styles: app/globals.css ke `.gb-neon .gbn-foot*`.
+ * Styles: app/home.css (`.slb .gbn-foot*`).
  */
 export default function TrustFootBar() {
   const { t } = useI18n();

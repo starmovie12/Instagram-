@@ -34,7 +34,7 @@ function compute(views: number, likes: number, comments: number, shares: number,
     ? { tone: "ok", text: `Comment rate ${commentRate.toFixed(2)}% — real conversation happening.` }
     : { tone: "warn", text: `Few comments — end with a question or a mild hot-take to spark replies.` });
 
-  const verdict = score >= 80 ? "Viral DNA 🔥" : score >= 60 ? "Strong performer" : score >= 40 ? "Decent, improvable" : "Needs a rework";
+  const verdict = score >= 80 ? "Viral DNA" : score >= 60 ? "Strong performer" : score >= 40 ? "Decent, improvable" : "Needs a rework";
   return { score, verdict, tips };
 }
 
@@ -48,7 +48,7 @@ export default function ViralityScore() {
   const n = (s: string) => parseFloat(s.replace(/[,\s]/g, "")) || 0;
   const result = useMemo(
     () => compute(n(views), n(likes), n(comments), n(shares), n(followers)),
-    [views, likes, comments, shares, followers] // eslint-disable-line react-hooks/exhaustive-deps
+    [views, likes, comments, shares, followers]  
   );
 
   const inputStyle: React.CSSProperties = {
@@ -82,7 +82,7 @@ export default function ViralityScore() {
       {result && (
         <div className="card intro-rise" style={{ padding: 24 }}>
           <div style={{ textAlign: "center", paddingBottom: 18 }}>
-            <div className="mono" style={{ fontSize: 52, fontWeight: 700, color, display: "inline-flex", alignItems: "center", gap: 10 }}>
+            <div className="mono" style={{ fontSize: 52, fontWeight: 600, color, display: "inline-flex", alignItems: "center", gap: 10 }}>
               <Flame size={40} strokeWidth={1.5} /> {result.score}
             </div>
             <div className="label" style={{ marginTop: 4 }}>Virality score · {result.verdict}</div>

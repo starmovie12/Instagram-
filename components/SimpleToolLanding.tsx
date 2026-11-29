@@ -1,7 +1,5 @@
-import Nav from "./Nav";
-import Footer from "./Footer";
+import LegalFoot from "@/components/LegalFoot";
 import FAQ from "./FAQ";
-import Reveal from "./Reveal";
 import JsonLd from "./JsonLd";
 import { DEFAULT_FAQ, faqJsonLd, type QA } from "@/lib/seo";
 
@@ -24,21 +22,15 @@ export default function SimpleToolLanding({
   return (
     <>
       <JsonLd data={faqJsonLd(faq ?? DEFAULT_FAQ)} />
-      <Nav />
       <main>
-        <section style={{ position: "relative", padding: "88px 0 56px", textAlign: "center", overflow: "hidden" }}>
-          <div aria-hidden="true" style={{
-            position: "absolute", top: "-25%", left: "50%", transform: "translateX(-50%)",
-            width: 800, height: 500, pointerEvents: "none",
-            background: "radial-gradient(ellipse at center, rgba(210,172,100,.11), transparent 65%)",
-          }} />
-          <div className="container" style={{ position: "relative" }}>
-            <p className="label intro-rise" style={{ color: "var(--gold-ink)" }}>{eyebrow}</p>
-            <h1 className="intro-rise" style={{ margin: "20px auto 0", maxWidth: "18ch", fontSize: "var(--t-h2)", ["--dl" as string]: "100ms" }}>
+        <section className="lh">
+          <div className="container">
+            <p className="lh__eyebrow intro-rise">{eyebrow}</p>
+            <h1 className="lh__title intro-rise" style={{ ["--dl" as string]: "60ms" }}>
               {h1}
             </h1>
-            <p className="lead intro-rise" style={{ margin: "20px auto 0", ["--dl" as string]: "200ms" }}>{lead}</p>
-            <div className="intro-rise" style={{ marginTop: 36, ["--dl" as string]: "300ms", maxWidth: wide ? 960 : 720, marginLeft: "auto", marginRight: "auto" }}>
+            <p className="lh__lead intro-rise" style={{ ["--dl" as string]: "120ms" }}>{lead}</p>
+            <div className="lh__tool intro-rise" data-wide={wide ? "true" : undefined} style={{ ["--dl" as string]: "180ms" }}>
               {tool}
             </div>
           </div>
@@ -46,15 +38,15 @@ export default function SimpleToolLanding({
 
         <section className="section" style={{ paddingTop: 8 }}>
           <div className="container">
-            <Reveal>
+            <div>
               <div className="article">{children}</div>
-            </Reveal>
+            </div>
           </div>
         </section>
 
         <FAQ items={faq} />
       </main>
-      <Footer />
+      <LegalFoot />
     </>
   );
 }
